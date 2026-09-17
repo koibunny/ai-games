@@ -1,0 +1,154 @@
+[
+  {
+    "id": "sp_001",
+    "name": "螨隐",
+    "elements": [
+      "metal"
+    ],
+    "rarity": "white",
+    "attack": 40,
+    "defense": 65,
+    "speed": 45,
+    "capture": 190,
+    "skills": [
+      "tackle",
+      "harden",
+      "iron",
+      "reflect"
+    ],
+    "color": "#b9cfcc"
+  },
+  {
+    "id": "sp_002",
+    "name": "噬虫堇",
+    "elements": [
+      "wood"
+    ],
+    "rarity": "white",
+    "attack": 55,
+    "defense": 45,
+    "speed": 50,
+    "capture": 190,
+    "skills": [
+      "tackle",
+      "vine",
+      "sleep",
+      "clasp"
+    ],
+    "color": "#9bcc78"
+  },
+  {
+    "id": "sp_003",
+    "name": "瀚海驼",
+    "elements": [
+      "fire"
+    ],
+    "rarity": "white",
+    "attack": 55,
+    "defense": 65,
+    "speed": 30,
+    "capture": 190,
+    "skills": [
+      "tackle",
+      "bite",
+      "harden",
+      "carry"
+    ],
+    "color": "#e8a575"
+  },
+  {
+    "id": "sp_004",
+    "name": "球铠兽",
+    "elements": [
+      "earth"
+    ],
+    "rarity": "white",
+    "attack": 40,
+    "defense": 75,
+    "speed": 35,
+    "capture": 190,
+    "skills": [
+      "harden",
+      "tackle",
+      "wall",
+      "roll"
+    ],
+    "color": "#bca88a"
+  },
+  {
+    "id": "sp_006",
+    "name": "幽光菌",
+    "elements": [
+      "wood"
+    ],
+    "rarity": "green",
+    "attack": 40,
+    "defense": 50,
+    "speed": 60,
+    "capture": 150,
+    "skills": [
+      "spore",
+      "sleep",
+      "photosynthesis",
+      "cloud"
+    ],
+    "color": "#b39ed3"
+  },
+  {
+    "id": "sp_008",
+    "name": "螯隐虫",
+    "elements": [
+      "water"
+    ],
+    "rarity": "green",
+    "attack": 35,
+    "defense": 75,
+    "speed": 40,
+    "capture": 150,
+    "skills": [
+      "tackle",
+      "wave",
+      "waterwall",
+      "hide"
+    ],
+    "color": "#7dc9c7"
+  },
+  {
+    "id": "sp_011",
+    "name": "隧鼠",
+    "elements": [
+      "earth"
+    ],
+    "rarity": "green",
+    "attack": 65,
+    "defense": 35,
+    "speed": 50,
+    "capture": 150,
+    "skills": [
+      "rock",
+      "spike",
+      "sand",
+      "burrow"
+    ],
+    "color": "#dab477"
+  },
+  {
+    "id": "sp_015",
+    "name": "雷纹鳗",
+    "elements": [
+      "water"
+    ],
+    "rarity": "blue",
+    "attack": 75,
+    "defense": 35,
+    "speed": 45,
+    "capture": 110,
+    "skills": [
+      "wet",
+      "waterblade",
+      "bubble",
+      "electric"
+    ],
+    "color": "#84b8eb"
+  }
+]

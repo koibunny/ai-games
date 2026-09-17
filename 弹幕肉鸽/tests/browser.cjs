@@ -1,0 +1,50 @@
+const {chromium}=require('playwright');const fs=require('fs'),path=require('path'),assert=require('assert/strict');
+(async()=>{
+const executable=['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(fs.existsSync);
+const browser=await chromium.launch({headless:true,executablePath:executable});
+const page=await browser.newPage({viewport:{width:1440,height:960},deviceScaleFactor:1});
+const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('503 (Service Unavailable)'))errors.push(m.text());});
+const out=path.resolve(__dirname,'../screenshots');fs.mkdirSync(out,{recursive:true});
+await page.goto('http://127.0.0.1:8321/',{waitUntil:'networkidle'});
+await page.screenshot({path:path.join(out,'01-hangar-desktop.png'),fullPage:true});
+console.log('Initial page',await page.evaluate(()=>({cards:CARDS.length,scene:SCENE,errors:loopErr,css:getComputedStyle(document.querySelector('h1')).fontSize})));
+await page.getByRole('button',{name:'进化',exact:true}).click();
+await page.screenshot({path:path.join(out,'02-hangar-evolved.png'),fullPage:true});
+await page.locator('#startbtn').click();await page.waitForTimeout(400);
+assert.equal(await page.evaluate(()=>pickVisible()),true);
+assert.equal(await page.evaluate(()=>PICK_MODE),'pause');
+const frozen=await page.evaluate(()=>elapsed);await page.waitForTimeout(150);assert.equal(await page.evaluate(()=>elapsed),frozen);
+await page.screenshot({path:path.join(out,'03-card-selection.png')});
+const checks=await page.evaluate(()=>{
+ const results=[];const check=(n,v)=>{results.push([n,!!v]);if(!v)throw Error(n);};
+ closePick();pending=0;P=newPlayer();SCENE='play';SFX_OFF=true;
+ // 已获得的护盾等级不能在僚机数量暂时不足时被覆盖。
+ P.droneGuard=2;P.lv.droneguard=2;syncDrones();applyCard('drone');check('僚机强化保留',P.droneGuard===2&&P.drone===1);
+ P=newPlayer();applyCard('pierce');check('贯穿每级5%',P.pierce*PIERCE_STEP===.05);applyCard('homing');check('主炮不继承追踪',mkBullet(0,0,0,-820,3,10).homing===0);
+ P.shots=32;check('封顶过滤',cardMaxed(CARD_MAP.wide)&&cardMaxed(CARD_MAP.multishot));P.rate=.1;check('射速封顶过滤',cardMaxed(CARD_MAP.rapid));
+ P=newPlayer();P.inv=0;E=[];B=[];EB=[{x:P.x,y:P.y,vx:0,vy:0,r:6,dead:true,grazed:false}];waveT=15;spawnT=5;cardTimer=20;pending=0;update(1/60);check('拦截后无伤害',P.hp===4&&graze===0);
+ const enemy={hp:1000,maxhp:1000,x:200,y:200,r:15,eff:{},dead:false};for(let i=0;i<7;i++)applyEffects(enemy,{poison:1});check('独立五层毒',enemy.eff.poison.stacks.length===5);enemy.eff.poison.stacks[0].t=1;applyEffects(enemy,{poison:1});check('毒层独立时间',enemy.eff.poison.stacks.every(v=>v.t===4));
+ const bossTest={hp:100,maxhp:100,pat:['ring','spread'],pi:0,patT:7,fireT:1,name:'test'};enemyPhase(bossTest,1/60);for(let i=0;i<421;i++)enemyPhase(bossTest,1/60);check('Boss按秒换招',bossTest.pi===1);bossTest.hp=20;enemyPhase(bossTest,1/60);check('Boss血量阶段',bossTest.stage===3);
+ P=newPlayer();P.frost=3;P.pierce=2;checkEvolutions();check('配方进化',P.evolutions.includes('crystal'));checkEvolutions();check('进化不重复',P.evolutions.length===1);
+ const counts=[];for(const dt of [1/30,1/60,1/120]){P=newPlayer();P.drone=1;syncDrones();B=[];for(let n=0;n<Math.round(2/dt);n++)updateDrones(dt);counts.push(B.length);}check('僚机跨帧率一致',Math.max(...counts)-Math.min(...counts)<=1);
+ check('连续碰撞防穿透',segmentHit(0,0,100,0,50,0,4));
+ P=newPlayer();E=[];B=[];EB=[];PT=[];PU=[];wave=1;waveT=15;spawnT=1;elapsed=0;pending=0;cardTimer=25;graze=0;score=0;runStats={damage:{},hits:{}};
+ return results;
+});console.log('Gameplay checks',checks);
+await page.waitForTimeout(1500);
+await page.evaluate(()=>{P.shield=2;P.shieldMax=2;P.hp=4;P.drone=2;P.droneGuard=2;P.homing=2;P.fan=2;P.shots=8;syncDrones();P.order=['wide','homing','drone','shield','droneguard','fan'];P.lv=Object.fromEntries(P.order.map(v=>[v,2]));syncHUD();syncDeck();pending=0;closePick();});
+await page.waitForTimeout(1500);await page.screenshot({path:path.join(out,'04-combat-desktop.png')});
+await page.keyboard.down('w');await page.evaluate(()=>window.dispatchEvent(new Event('blur')));assert.equal(await page.evaluate(()=>Object.values(keys).some(Boolean)),false);assert.equal(await page.evaluate(()=>SCENE),'pause');await page.keyboard.up('w');
+await page.evaluate(()=>{resumeGame();P.hp=1;P.hurtT=.4;P.shield=0;P.inv=10;syncHUD();});
+await page.waitForTimeout(100);await page.screenshot({path:path.join(out,'05-critical-flight.png')});
+await page.evaluate(()=>{P.dead=true;gameOver();});
+await page.screenshot({path:path.join(out,'06-flight-report.png')});
+await page.locator('#r_name').fill('f j 试飞员');await page.locator('#r_name').press('Enter');assert.equal(await page.evaluate(()=>SCENE),'over');
+// 成绩失败可重试，成功后不重复提交；页面绝不解析昵称 HTML。
+let attempts=0;await page.route('**/api/score',async route=>{attempts++;await route.fulfill({status:attempts===1?503:200,contentType:'application/json',body:JSON.stringify(attempts===1?{error:'测试暂时故障'}:{ok:true,rank:1,list:[{name:'<b>名字</b>',score:10,wave:1,difficulty:'普通'}]})});});
+await page.locator('#submitbtn').click();await page.waitForTimeout(100);assert.equal(await page.locator('#submitbtn').isEnabled(),true);await page.locator('#submitbtn').click();await page.waitForTimeout(100);assert.equal(await page.evaluate(()=>submitted),true);assert.equal(await page.locator('#lbwrap b').count(),0);
+const phone=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});phone.on('pageerror',e=>errors.push(e.message));await phone.goto('http://127.0.0.1:8321/',{waitUntil:'networkidle'});await phone.screenshot({path:path.join(out,'07-hangar-phone.png'),fullPage:true});await phone.locator('#startbtn').click();await phone.waitForTimeout(500);await phone.screenshot({path:path.join(out,'08-phone-selection.png')});
+assert.equal(await phone.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+await page.goto('http://127.0.0.1:8321/static/ship-gallery.html',{waitUntil:'networkidle'});await page.screenshot({path:path.join(out,'10-ship-states.png'),fullPage:true});
+console.log('Errors',errors);assert.deepEqual(errors,[]);await browser.close();console.log('BROWSER CHECKS PASSED');
+})().catch(e=>{console.error(e);process.exit(1);});

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "items": [
+    {"id": "tax_cut", "name": "减税", "type": "policy", "rarity": "common", "target": "self", "description": "获得一笔临时资金。", "effects": [{"kind": "resource_delta", "resource": "money", "amount": 180}]},
+    {"id": "welfare", "name": "福利计划", "type": "policy", "rarity": "common", "target": "self", "description": "花钱稳定民心。", "effects": [{"kind": "resource_delta", "resource": "money", "amount": -120}, {"kind": "morale_delta", "amount": 8}]},
+    {"id": "stimulus", "name": "基建刺激", "type": "policy", "rarity": "rare", "target": "self", "description": "获得建设资金。", "effects": [{"kind": "resource_delta", "resource": "money", "amount": 250}, {"kind": "resource_delta", "resource": "industry", "amount": 20}]},
+    {"id": "conscription", "name": "征兵", "type": "policy", "rarity": "common", "target": "self", "description": "消耗人口换取军力。", "effects": [{"kind": "resource_delta", "resource": "population", "amount": -4}, {"kind": "military_delta", "amount": 12}]},
+    {"id": "mobilization", "name": "战时动员", "type": "policy", "rarity": "epic", "target": "self", "description": "大幅增加军力，但损害民心。", "effects": [{"kind": "resource_delta", "resource": "population", "amount": -6}, {"kind": "military_delta", "amount": 25}, {"kind": "morale_delta", "amount": -5}]},
+    {"id": "pardon", "name": "大赦", "type": "policy", "rarity": "common", "target": "self", "description": "恢复民心并抽牌。", "effects": [{"kind": "morale_delta", "amount": 3}, {"kind": "draw_cards", "amount": 1}]},
+    {"id": "short_sell", "name": "做空", "type": "financial", "rarity": "common", "target": "enemy", "description": "打击领先对手资金。", "effects": [{"kind": "financial_attack", "amount": 150, "gain": 75}]},
+    {"id": "hedge", "name": "保险对冲", "type": "financial", "rarity": "common", "target": "self", "description": "降低下一次金融伤害。", "effects": [{"kind": "add_shield", "shield": "financial"}]},
+    {"id": "central_bank", "name": "央行干预", "type": "financial", "rarity": "rare", "target": "self", "description": "反弹下一次金融攻击。", "effects": [{"kind": "add_shield", "shield": "reflect"}]},
+    {"id": "hot_money", "name": "热钱涌入", "type": "financial", "rarity": "common", "target": "self", "description": "立刻获得资金。", "effects": [{"kind": "resource_delta", "resource": "money", "amount": 250}]},
+    {"id": "sovereign_fund", "name": "主权基金", "type": "financial", "rarity": "rare", "target": "self", "description": "获得资金和影响力。", "effects": [{"kind": "resource_delta", "resource": "money", "amount": 300}, {"kind": "resource_delta", "resource": "influence", "amount": 10}]},
+    {"id": "leveraged_buyout", "name": "杠杆收购", "type": "financial", "rarity": "rare", "target": "current_tile", "description": "尝试收购当前敌方地块。", "effects": [{"kind": "resource_delta", "resource": "money", "amount": -250}, {"kind": "tile_takeover", "chance": 0.45}]},
+    {"id": "freeze_assets", "name": "冻结资产", "type": "financial", "rarity": "rare", "target": "enemy", "description": "造成较高金融伤害。", "effects": [{"kind": "financial_attack", "amount": 220, "gain": 0}]},
+    {"id": "financial_nuke", "name": "金融核弹", "type": "financial", "rarity": "legendary", "target": "enemy", "description": "重创目标资金，自身也承受代价。", "effects": [{"kind": "percent_attack", "percent": 0.2, "self_percent": 0.08}]},
+    {"id": "mercenary", "name": "雇佣兵", "type": "military", "rarity": "common", "target": "self", "description": "增加军力。", "effects": [{"kind": "military_delta", "amount": 10}, {"kind": "resource_delta", "resource": "money", "amount": -80}]},
+    {"id": "drone_support", "name": "无人机支援", "type": "military", "rarity": "common", "target": "self", "description": "下一场战斗获得修正。", "effects": [{"kind": "battle_bonus", "amount": 2}]},
+    {"id": "military_drill", "name": "军事演习", "type": "military", "rarity": "common", "target": "self", "description": "增加威慑与少量军力。", "effects": [{"kind": "military_delta", "amount": 5}, {"kind": "deterrence_delta", "amount": 8}]},
+    {"id": "ceasefire", "name": "停火协议", "type": "military", "rarity": "common", "target": "self", "description": "暂时降低被攻击概率。", "effects": [{"kind": "ceasefire", "turns": 3}]},
+    {"id": "steel_torrent", "name": "钢铁洪流", "type": "military", "rarity": "legendary", "target": "self", "description": "爆发式增加军力。", "effects": [{"kind": "resource_delta", "resource": "money", "amount": -450}, {"kind": "military_delta", "amount": 45}]},
+    {"id": "green_energy", "name": "新能源", "type": "tech", "rarity": "common", "target": "self", "description": "获得工业品。", "effects": [{"kind": "resource_delta", "resource": "industry", "amount": 60}]},
+    {"id": "ai_dispatch", "name": "AI 调度", "type": "tech", "rarity": "rare", "target": "self", "description": "获得额外移动点。", "effects": [{"kind": "extra_move", "amount": 4}]},
+    {"id": "singularity", "name": "奇点突破", "type": "tech", "rarity": "legendary", "target": "self", "description": "获得大量影响力和资金。", "effects": [{"kind": "resource_delta", "resource": "influence", "amount": 50}, {"kind": "resource_delta", "resource": "money", "amount": 200}]}
+  ]
+}
+

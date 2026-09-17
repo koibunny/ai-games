@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "max_rounds": 60,
+  "center_threshold": 100,
+  "hold_turns": 4,
+  "financial": {
+    "key_tile": 12,
+    "money_divisor": 120,
+    "influence_divisor": 12,
+    "world_exchange_bonus": 20
+  },
+  "military": {
+    "key_tile": 12,
+    "military_divisor": 12,
+    "deterrence_divisor": 12,
+    "world_military_bonus": 20
+  }
+}
+

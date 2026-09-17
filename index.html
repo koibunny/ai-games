@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>海龟汤 MVP</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101114;
+      --panel: #1a1d22;
+      --panel-2: #22262d;
+      --paper: #ddd1b2;
+      --ink: #1d1a14;
+      --muted: #9da6b2;
+      --text: #edf1f5;
+      --accent: #c84b4b;
+      --accent-2: #d6a649;
+      --line: rgba(255, 255, 255, 0.1);
+      --good: #60b97c;
+      --warn: #d6a649;
+      --bad: #d96262;
+      --radius: 8px;
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        linear-gradient(rgba(16, 17, 20, 0.7), rgba(16, 17, 20, 0.95)),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0 1px, transparent 1px 46px),
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 46px),
+        var(--bg);
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      border: 1px solid transparent;
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--text);
+      background: var(--panel-2);
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255, 255, 255, 0.18);
+      background: #2b3038;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .app {
+      width: min(1180px, calc(100vw - 28px));
+      margin: 0 auto;
+      padding: 24px 0;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: end;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 4vw, 44px);
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(72px, 1fr));
+      gap: 8px;
+      min-width: 260px;
+    }
+
+    .stat {
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,0.04);
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 20px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .sidebar,
+    .game,
+    .modal-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(26, 29, 34, 0.94);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+    }
+
+    .sidebar {
+      padding: 14px;
+      position: sticky;
+      top: 16px;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr 112px;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .search,
+    .select,
+    .question-input,
+    .guess-input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      color: var(--text);
+      background: #111318;
+      outline: none;
+    }
+
+    .search,
+    .select {
+      height: 38px;
+      padding: 0 10px;
+    }
+
+    .case-list {
+      display: grid;
+      gap: 8px;
+      max-height: calc(100vh - 190px);
+      overflow: auto;
+      padding-right: 2px;
+    }
+
+    .case-card {
+      width: 100%;
+      text-align: left;
+      padding: 12px;
+      border-color: var(--line);
+      background: rgba(255,255,255,0.035);
+    }
+
+    .case-card.active {
+      border-color: rgba(200, 75, 75, 0.7);
+      background: rgba(200, 75, 75, 0.12);
+    }
+
+    .case-title {
+      display: flex;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .badge {
+      flex: 0 0 auto;
+      color: #171717;
+      background: var(--accent-2);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .tag {
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 12px;
+    }
+
+    .game {
+      min-height: 680px;
+      overflow: hidden;
+    }
+
+    .case-board {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 170px;
+      gap: 18px;
+      padding: 22px;
+      color: var(--ink);
+      background:
+        linear-gradient(100deg, rgba(255,255,255,0.18), transparent 42%),
+        repeating-linear-gradient(0deg, rgba(72, 54, 31, 0.08) 0 1px, transparent 1px 30px),
+        var(--paper);
+    }
+
+    .case-board::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 12% 24%, rgba(80, 50, 20, 0.14), transparent 12%),
+        radial-gradient(circle at 78% 66%, rgba(80, 50, 20, 0.12), transparent 15%);
+      mix-blend-mode: multiply;
+    }
+
+    .surface {
+      position: relative;
+      z-index: 1;
+    }
+
+    .surface h2 {
+      margin: 0 0 12px;
+      font-size: 28px;
+      letter-spacing: 0;
+    }
+
+    .surface p {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.8;
+      font-weight: 650;
+    }
+
+    .stamp {
+      position: relative;
+      z-index: 1;
+      align-self: center;
+      justify-self: center;
+      width: 132px;
+      height: 132px;
+      display: grid;
+      place-items: center;
+      border: 8px double rgba(151, 36, 36, 0.8);
+      border-radius: 50%;
+      color: rgba(151, 36, 36, 0.92);
+      transform: rotate(-12deg);
+      font-weight: 900;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 260px;
+      gap: 16px;
+      padding: 16px;
+    }
+
+    .main-panel,
+    .side-panel {
+      min-width: 0;
+    }
+
+    .ask-row {
+      display: grid;
+      grid-template-columns: 1fr 88px;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .question-input,
+    .guess-input {
+      min-height: 44px;
+      resize: vertical;
+      padding: 11px 12px;
+      line-height: 1.5;
+    }
+
+    .primary {
+      background: var(--accent);
+      font-weight: 700;
+    }
+
+    .primary:hover {
+      background: #d45454;
+    }
+
+    .log {
+      height: 390px;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #121419;
+      padding: 12px;
+    }
+
+    .empty {
+      height: 100%;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    .entry {
+      display: grid;
+      gap: 7px;
+      padding: 11px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .entry:last-child {
+      border-bottom: 0;
+    }
+
+    .q {
+      color: #f1f1f1;
+      line-height: 1.6;
+    }
+
+    .a {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .answer-chip {
+      flex: 0 0 auto;
+      min-width: 58px;
+      text-align: center;
+      border-radius: 999px;
+      padding: 2px 8px;
+      color: #101114;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--muted);
+    }
+
+    .answer-chip.yes {
+      background: var(--good);
+    }
+
+    .answer-chip.no {
+      background: var(--bad);
+    }
+
+    .answer-chip.partial {
+      background: var(--warn);
+    }
+
+    .side-panel {
+      display: grid;
+      gap: 12px;
+    }
+
+    .toolbox {
+      display: grid;
+      gap: 8px;
+    }
+
+    .toolbox button {
+      min-height: 40px;
+    }
+
+    .hint-box,
+    .guess-box,
+    .truth-box {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      background: rgba(255,255,255,0.035);
+    }
+
+    .hint-box h3,
+    .guess-box h3,
+    .truth-box h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      letter-spacing: 0;
+    }
+
+    .hint-text,
+    .truth-box p,
+    .score {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .guess-box {
+      display: grid;
+      gap: 8px;
+    }
+
+    .guess-input {
+      min-height: 92px;
+    }
+
+    .result {
+      min-height: 24px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .result.success {
+      color: var(--good);
+      font-weight: 700;
+    }
+
+    .result.close {
+      color: var(--warn);
+      font-weight: 700;
+    }
+
+    .truth-box {
+      display: none;
+    }
+
+    .truth-box.visible {
+      display: block;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: none;
+      place-items: center;
+      padding: 18px;
+      background: rgba(0, 0, 0, 0.66);
+    }
+
+    .modal.visible {
+      display: grid;
+    }
+
+    .modal-card {
+      width: min(560px, 100%);
+      padding: 18px;
+    }
+
+    .modal-card h2 {
+      margin: 0 0 10px;
+    }
+
+    .modal-card p {
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 900px) {
+      header,
+      .layout,
+      .content,
+      .case-board {
+        grid-template-columns: 1fr;
+      }
+
+      .stats {
+        min-width: 0;
+      }
+
+      .sidebar {
+        position: static;
+      }
+
+      .case-list {
+        max-height: 260px;
+      }
+
+      .stamp {
+        width: 108px;
+        height: 108px;
+        justify-self: start;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app {
+        width: min(100vw - 18px, 1180px);
+        padding: 12px 0;
+      }
+
+      .stats,
+      .toolbar,
+      .ask-row {
+        grid-template-columns: 1fr;
+      }
+
+      .surface h2 {
+        font-size: 23px;
+      }
+
+      .surface p {
+        font-size: 16px;
+      }
+
+      .log {
+        height: 330px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>海龟汤推理局</h1>
+        <p class="subtitle">本地 HTML MVP：选择题目、连续提问、使用提示，并提交你的最终推理。</p>
+      </div>
+      <div class="stats" aria-label="本局统计">
+        <div class="stat"><span>提问</span><strong id="askCount">0</strong></div>
+        <div class="stat"><span>提示</span><strong id="hintCount">0</strong></div>
+        <div class="stat"><span>用时</span><strong id="timer">00:00</strong></div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="sidebar">
+        <div class="toolbar">
+          <input id="searchInput" class="search" type="search" placeholder="搜索题目或标签">
+          <select id="difficultyFilter" class="select" aria-label="筛选难度">
+            <option value="all">全部难度</option>
+            <option value="1">难度 1</option>
+            <option value="2">难度 2</option>
+            <option value="3">难度 3</option>
+            <option value="4">难度 4</option>
+            <option value="5">难度 5</option>
+          </select>
+        </div>
+        <div id="caseList" class="case-list"></div>
+      </aside>
+
+      <section class="game" aria-live="polite">
+        <div class="case-board">
+          <div class="surface">
+            <h2 id="caseTitle"></h2>
+            <p id="caseSurface"></p>
+          </div>
+          <div class="stamp">未解<br>档案</div>
+        </div>
+
+        <div class="content">
+          <div class="main-panel">
+            <div class="ask-row">
+              <textarea id="questionInput" class="question-input" rows="2" placeholder="输入一个是/否问题，例如：他以前喝过这种汤吗？"></textarea>
+              <button id="askBtn" class="primary">提问</button>
+            </div>
+            <div id="log" class="log"></div>
+          </div>
+
+          <div class="side-panel">
+            <div class="toolbox">
+              <button id="hintBtn">获得提示</button>
+              <button id="revealBtn">查看汤底</button>
+              <button id="resetBtn">重开本题</button>
+            </div>
+
+            <div class="hint-box">
+              <h3>当前提示</h3>
+              <p id="hintText" class="hint-text">还没有使用提示。</p>
+            </div>
+
+            <div class="guess-box">
+              <h3>提交推理</h3>
+              <textarea id="guessInput" class="guess-input" placeholder="写下你认为的完整真相"></textarea>
+              <button id="guessBtn" class="primary">提交答案</button>
+              <div id="result" class="result"></div>
+            </div>
+
+            <div id="truthBox" class="truth-box">
+              <h3>完整汤底</h3>
+              <p id="truthText"></p>
+              <p id="score" class="score"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h2 id="modalTitle">结算</h2>
+      <p id="modalBody"></p>
+      <div class="modal-actions">
+        <button id="modalClose">继续查看</button>
+        <button id="modalNext" class="primary">下一题</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const cases = [
+      {
+        id: "classic_turtle",
+        title: "海龟汤",
+        surface: "一个男人走进餐厅，点了一份海龟汤。他喝了一口后，脸色大变，随后结束了自己的生命。为什么？",
+        truth: "这个男人曾经遭遇海难，被困荒岛。当时同伴骗他说吃的是海龟汤，其实吃的是遇难者的肉。多年后他喝到真正的海龟汤，发现味道完全不同，意识到当年真相后崩溃。",
+        difficulty: 4,
+        tags: ["经典", "反转", "黑暗"],
+        hints: [
+          "重点不在餐厅，而在男人过去的经历。",
+          "他曾经以为自己喝过海龟汤。",
+          "过去那碗汤的真实材料并不是海龟。"
+        ],
+        rules: [
+          { keywords: ["海难", "荒岛", "漂流", "船"], type: "yes", reply: "是，这和他过去的一场灾难有关。" },
+          { keywords: ["以前", "过去", "曾经", "喝过"], type: "yes", reply: "是，他过去确实喝过所谓的海龟汤。" },
+          { keywords: ["人肉", "同伴", "尸体", "死人", "遇难者"], type: "partial", reply: "部分相关，而且已经接近核心真相。" },
+          { keywords: ["老板", "餐厅", "厨师"], type: "no", reply: "否，餐厅和厨师没有主动害他。" },
+          { keywords: ["毒", "下药", "谋杀"], type: "no", reply: "否，不是毒药，也不是被谋杀。" },
+          { keywords: ["味道", "不一样", "不同"], type: "yes", reply: "是，味道差异让他发现了关键问题。" }
+        ],
+        requiredKeywords: ["荒岛", "同伴", "人肉"]
+      },
+      {
+        id: "elevator",
+        title: "没到家的男人",
+        surface: "一个男人每天坐电梯回家。晴天时他只能坐到 7 楼，再走楼梯到 10 楼；雨天时他却能直接坐到 10 楼。为什么？",
+        truth: "男人个子很矮，晴天时只能按到 7 楼按钮；雨天他带着伞，可以用伞尖按到 10 楼按钮，所以能直接到家。",
+        difficulty: 2,
+        tags: ["日常", "经典", "轻松"],
+        hints: [
+          "雨天带来的不是心情变化，而是一个物品。",
+          "问题和电梯按钮有关。",
+          "他的身高让他平时够不到更高的按钮。"
+        ],
+        rules: [
+          { keywords: ["矮", "身高", "个子", "够不到"], type: "yes", reply: "是，身高是关键。" },
+          { keywords: ["伞", "雨伞"], type: "yes", reply: "是，雨天带的伞帮了他。" },
+          { keywords: ["按钮", "按键", "电梯键"], type: "yes", reply: "是，和电梯按钮有关。" },
+          { keywords: ["停电", "故障", "坏"], type: "no", reply: "否，电梯没有故障。" },
+          { keywords: ["别人", "邻居", "帮忙"], type: "no", reply: "否，不是别人替他按按钮。" }
+        ],
+        requiredKeywords: ["矮", "伞", "按钮"]
+      },
+      {
+        id: "phone_call",
+        title: "最后一通电话",
+        surface: "一个女人接到一通电话后，立刻知道丈夫已经死了。电话里没有人说话。为什么？",
+        truth: "丈夫是一名潜水员。女人打电话给他，电话接通却没有声音，说明手机在水下不可能被正常接通；她意识到接电话的是打捞人员或设备误触，而丈夫已经遇难。",
+        difficulty: 3,
+        tags: ["悬疑", "职业", "误导"],
+        hints: [
+          "丈夫当时所处的环境很特殊。",
+          "电话能否正常接通本身就是线索。",
+          "丈夫和水有关。"
+        ],
+        rules: [
+          { keywords: ["潜水", "水下", "海里", "湖里", "水"], type: "yes", reply: "是，丈夫当时和水下环境有关。" },
+          { keywords: ["手机", "电话", "接通", "信号"], type: "partial", reply: "部分相关，电话接通这件事本身很关键。" },
+          { keywords: ["没人说话", "沉默", "声音"], type: "yes", reply: "是，沉默不是普通的沉默。" },
+          { keywords: ["凶手", "绑架", "谋杀"], type: "no", reply: "否，不是人为谋杀。" },
+          { keywords: ["医生", "医院", "警察"], type: "no", reply: "否，电话不是由这些人正式通知她。" }
+        ],
+        requiredKeywords: ["潜水", "电话", "接通"]
+      },
+      {
+        id: "red_shoes",
+        title: "红鞋子",
+        surface: "一个女孩穿着新买的红鞋出门。她回家后再也不愿意穿那双鞋。为什么？",
+        truth: "女孩买的是红色高跟鞋。她第一次穿出去时脚被磨破流血，鞋子看起来更红了。痛苦和恐惧让她再也不愿穿。",
+        difficulty: 1,
+        tags: ["日常", "入门", "生活"],
+        hints: [
+          "原因很现实，不是灵异事件。",
+          "重点是穿鞋后的身体感受。",
+          "红色和血有关。"
+        ],
+        rules: [
+          { keywords: ["磨脚", "疼", "痛", "脚"], type: "yes", reply: "是，鞋让她的脚很痛。" },
+          { keywords: ["血", "流血", "受伤"], type: "yes", reply: "是，她的脚受伤流血了。" },
+          { keywords: ["高跟鞋", "新鞋"], type: "partial", reply: "部分相关，新鞋不合脚是关键。" },
+          { keywords: ["鬼", "诅咒", "死人"], type: "no", reply: "否，没有灵异因素。" },
+          { keywords: ["丢了", "偷", "坏了"], type: "no", reply: "否，鞋还在，也不是损坏导致的。" }
+        ],
+        requiredKeywords: ["磨脚", "流血"]
+      }
+    ];
+
+    const els = {
+      caseList: document.querySelector("#caseList"),
+      searchInput: document.querySelector("#searchInput"),
+      difficultyFilter: document.querySelector("#difficultyFilter"),
+      caseTitle: document.querySelector("#caseTitle"),
+      caseSurface: document.querySelector("#caseSurface"),
+      askCount: document.querySelector("#askCount"),
+      hintCount: document.querySelector("#hintCount"),
+      timer: document.querySelector("#timer"),
+      questionInput: document.querySelector("#questionInput"),
+      askBtn: document.querySelector("#askBtn"),
+      log: document.querySelector("#log"),
+      hintBtn: document.querySelector("#hintBtn"),
+      hintText: document.querySelector("#hintText"),
+      revealBtn: document.querySelector("#revealBtn"),
+      resetBtn: document.querySelector("#resetBtn"),
+      guessInput: document.querySelector("#guessInput"),
+      guessBtn: document.querySelector("#guessBtn"),
+      result: document.querySelector("#result"),
+      truthBox: document.querySelector("#truthBox"),
+      truthText: document.querySelector("#truthText"),
+      score: document.querySelector("#score"),
+      modal: document.querySelector("#modal"),
+      modalBody: document.querySelector("#modalBody"),
+      modalClose: document.querySelector("#modalClose"),
+      modalNext: document.querySelector("#modalNext")
+    };
+
+    let activeIndex = 0;
+    let logEntries = [];
+    let hintsUsed = 0;
+    let startedAt = Date.now();
+    let solved = false;
+    let timerId = null;
+
+    function normalize(text) {
+      return text.trim().toLowerCase().replace(/\s+/g, "");
+    }
+
+    function activeCase() {
+      return cases[activeIndex];
+    }
+
+    function formatTime(ms) {
+      const total = Math.floor(ms / 1000);
+      const mins = String(Math.floor(total / 60)).padStart(2, "0");
+      const secs = String(total % 60).padStart(2, "0");
+      return `${mins}:${secs}`;
+    }
+
+    function updateTimer() {
+      els.timer.textContent = formatTime(Date.now() - startedAt);
+    }
+
+    function renderCaseList() {
+      const query = normalize(els.searchInput.value);
+      const difficulty = els.difficultyFilter.value;
+      els.caseList.innerHTML = "";
+
+      cases.forEach((item, index) => {
+        const haystack = normalize([item.title, item.surface, item.tags.join("")].join(""));
+        if (query && !haystack.includes(query)) return;
+        if (difficulty !== "all" && String(item.difficulty) !== difficulty) return;
+
+        const button = document.createElement("button");
+        button.className = `case-card ${index === activeIndex ? "active" : ""}`;
+        button.innerHTML = `
+          <div class="case-title">
+            <span>${item.title}</span>
+            <span class="badge">难度 ${item.difficulty}</span>
+          </div>
+          <div class="tags">${item.tags.map(tag => `<span class="tag">${tag}</span>`).join("")}</div>
+        `;
+        button.addEventListener("click", () => selectCase(index));
+        els.caseList.appendChild(button);
+      });
+    }
+
+    function renderGame() {
+      const item = activeCase();
+      els.caseTitle.textContent = item.title;
+      els.caseSurface.textContent = item.surface;
+      els.askCount.textContent = logEntries.length;
+      els.hintCount.textContent = hintsUsed;
+      els.hintText.textContent = hintsUsed ? item.hints[hintsUsed - 1] : "还没有使用提示。";
+      els.truthText.textContent = item.truth;
+      els.truthBox.classList.toggle("visible", solved);
+      els.revealBtn.disabled = solved;
+      els.guessBtn.disabled = solved;
+      els.askBtn.disabled = solved;
+
+      if (!logEntries.length) {
+        els.log.innerHTML = `<div class="empty">还没有提问。<br>先从一个能用“是”或“否”回答的问题开始。</div>`;
+      } else {
+        els.log.innerHTML = logEntries.map(entry => `
+          <div class="entry">
+            <div class="q">问：${escapeHtml(entry.question)}</div>
+            <div class="a"><span class="answer-chip ${entry.type}">${entry.label}</span><span>${entry.reply}</span></div>
+          </div>
+        `).join("");
+        els.log.scrollTop = els.log.scrollHeight;
+      }
+
+      renderCaseList();
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function selectCase(index) {
+      activeIndex = index;
+      resetRound();
+    }
+
+    function resetRound() {
+      logEntries = [];
+      hintsUsed = 0;
+      startedAt = Date.now();
+      solved = false;
+      els.questionInput.value = "";
+      els.guessInput.value = "";
+      els.result.textContent = "";
+      els.result.className = "result";
+      els.score.textContent = "";
+      renderGame();
+      updateTimer();
+    }
+
+    function askQuestion() {
+      const question = els.questionInput.value.trim();
+      if (!question || solved) return;
+
+      const item = activeCase();
+      const normalized = normalize(question);
+      const matched = item.rules.find(rule => rule.keywords.some(keyword => normalized.includes(normalize(keyword))));
+      const fallbackReplies = [
+        { type: "irrelevant", label: "无关", reply: "这条线索和真相关系不大。" },
+        { type: "unclear", label: "不清楚", reply: "这个问法有点宽，可以换成更具体的是/否问题。" }
+      ];
+      const fallback = fallbackReplies[logEntries.length % fallbackReplies.length];
+      const entry = matched
+        ? { question, type: matched.type, label: labelFor(matched.type), reply: matched.reply }
+        : { question, ...fallback };
+
+      logEntries.push(entry);
+      els.questionInput.value = "";
+      renderGame();
+    }
+
+    function labelFor(type) {
+      return {
+        yes: "是",
+        no: "否",
+        partial: "部分",
+        irrelevant: "无关",
+        unclear: "不清楚"
+      }[type] || "回应";
+    }
+
+    function useHint() {
+      const item = activeCase();
+      if (hintsUsed < item.hints.length) {
+        hintsUsed += 1;
+      }
+      renderGame();
+    }
+
+    function revealTruth(reason) {
+      solved = true;
+      const elapsed = formatTime(Date.now() - startedAt);
+      const status = reason === "success" ? "推理成功" : "已查看汤底";
+      els.score.textContent = `${status}。用时 ${elapsed}，提问 ${logEntries.length} 次，提示 ${hintsUsed} 次。`;
+      renderGame();
+      showModal(`${status}。本局用时 ${elapsed}，共提问 ${logEntries.length} 次，使用提示 ${hintsUsed} 次。`);
+    }
+
+    function submitGuess() {
+      const guess = els.guessInput.value.trim();
+      if (!guess || solved) return;
+
+      const item = activeCase();
+      const normalizedGuess = normalize(guess);
+      const matchedCount = item.requiredKeywords.filter(keyword => normalizedGuess.includes(normalize(keyword))).length;
+      const ratio = matchedCount / item.requiredKeywords.length;
+
+      els.result.className = "result";
+      if (ratio >= 0.75 || matchedCount >= item.requiredKeywords.length) {
+        els.result.textContent = "命中关键真相，推理成立。";
+        els.result.classList.add("success");
+        revealTruth("success");
+      } else if (ratio >= 0.45 || matchedCount >= 1) {
+        els.result.textContent = "方向接近，但还缺少关键因果。可以继续追问。";
+        els.result.classList.add("close");
+      } else {
+        els.result.textContent = "目前和汤底差距较大，建议先围绕人物过去、物品或环境继续提问。";
+      }
+    }
+
+    function showModal(text) {
+      els.modalBody.textContent = text;
+      els.modal.classList.add("visible");
+    }
+
+    function closeModal() {
+      els.modal.classList.remove("visible");
+    }
+
+    function nextCase() {
+      closeModal();
+      activeIndex = (activeIndex + 1) % cases.length;
+      resetRound();
+    }
+
+    els.askBtn.addEventListener("click", askQuestion);
+    els.questionInput.addEventListener("keydown", event => {
+      if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+        askQuestion();
+      }
+    });
+    els.hintBtn.addEventListener("click", useHint);
+    els.revealBtn.addEventListener("click", () => revealTruth("reveal"));
+    els.resetBtn.addEventListener("click", resetRound);
+    els.guessBtn.addEventListener("click", submitGuess);
+    els.searchInput.addEventListener("input", renderCaseList);
+    els.difficultyFilter.addEventListener("change", renderCaseList);
+    els.modalClose.addEventListener("click", closeModal);
+    els.modalNext.addEventListener("click", nextCase);
+    els.modal.addEventListener("click", event => {
+      if (event.target === els.modal) closeModal();
+    });
+
+    timerId = window.setInterval(updateTimer, 1000);
+    renderGame();
+    updateTimer();
+  </script>
+</body>
+</html>

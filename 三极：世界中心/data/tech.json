@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "items": [
+    {"id": "market", "name": "市场化", "branch": "economy", "duration": 1, "cost": {"money": 200, "influence": 20}, "effect": "资金收入 +10%"},
+    {"id": "industrialization", "name": "工业化", "branch": "economy", "duration": 2, "cost": {"money": 350, "influence": 30}, "effect": "工业品收入 +10%"},
+    {"id": "urban_cluster", "name": "城市群", "branch": "economy", "duration": 2, "cost": {"money": 550, "influence": 50}, "effect": "住宅、商业产出 +15%"},
+    {"id": "conscription", "name": "征兵制", "branch": "military", "duration": 1, "cost": {"money": 200, "influence": 20}, "effect": "军力成长 +10%"},
+    {"id": "mechanized", "name": "机械化", "branch": "military", "duration": 2, "cost": {"money": 400, "influence": 35}, "effect": "自动战斗攻击 +1"},
+    {"id": "strategic_deterrence", "name": "战略威慑", "branch": "military", "duration": 3, "cost": {"money": 700, "influence": 60}, "effect": "威慑上限 +50，军事中心进度 +12"},
+    {"id": "securitization", "name": "证券化", "branch": "financial", "duration": 1, "cost": {"money": 200, "influence": 20}, "effect": "金融区产出 +15%"},
+    {"id": "leverage_tools", "name": "杠杆工具", "branch": "financial", "duration": 2, "cost": {"money": 400, "influence": 35}, "effect": "金融卡效果 +15%"},
+    {"id": "global_settlement", "name": "全球结算", "branch": "financial", "duration": 3, "cost": {"money": 800, "influence": 70}, "effect": "金融中心进度 +12"},
+    {"id": "information", "name": "信息化", "branch": "info", "duration": 1, "cost": {"money": 200, "influence": 20}, "effect": "影响力收入 +10%"},
+    {"id": "big_data", "name": "大数据分析", "branch": "info", "duration": 2, "cost": {"money": 450, "influence": 40}, "effect": "竞标出价效率 +10%"},
+    {"id": "ai_decision", "name": "AI 决策", "branch": "info", "duration": 3, "cost": {"money": 650, "influence": 60}, "effect": "每 3 回合获得 2 预留移动点"}
+  ]
+}

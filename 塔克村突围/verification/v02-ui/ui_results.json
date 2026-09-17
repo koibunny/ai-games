@@ -1,0 +1,82 @@
+{
+  "checks": [
+    {
+      "description": "Title button opens starter picker",
+      "passed": true
+    },
+    {
+      "description": "Choosing grass starter opens actual onboarding",
+      "passed": true
+    },
+    {
+      "description": "Village button starts a teaching expedition",
+      "passed": true
+    },
+    {
+      "description": "Physical-key events move the player in the actual world",
+      "passed": true
+    },
+    {
+      "description": "E key searches a nearby chest",
+      "passed": true
+    },
+    {
+      "description": "Tab opens inventory",
+      "passed": true
+    },
+    {
+      "description": "Inventory button transfers item to safety pouch",
+      "passed": true
+    },
+    {
+      "description": "E starts the designated teaching battle",
+      "passed": true
+    },
+    {
+      "description": "Actual skill buttons weaken the protected teaching target",
+      "passed": true
+    },
+    {
+      "description": "Onboarding assistance button applies sleep",
+      "passed": true
+    },
+    {
+      "description": "Capture button creates temporary partner and encounter report",
+      "passed": true
+    },
+    {
+      "description": "Walk back and E start real extraction countdown",
+      "passed": true
+    },
+    {
+      "description": "Pause UI freezes the real extraction timer",
+      "passed": true
+    },
+    {
+      "description": "Countdown completes and shows settlement UI",
+      "passed": true
+    },
+    {
+      "description": "Teaching capture adds a new species rather than a duplicate starter",
+      "passed": true
+    },
+    {
+      "description": "Shop purchase button deducts displayed price",
+      "passed": true
+    },
+    {
+      "description": "Codex button opens collected species view",
+      "passed": true
+    },
+    {
+      "description": "Unlocked region button starts the next expedition",
+      "passed": true
+    },
+    {
+      "description": "Patrol moves and has a live map sprite",
+      "passed": true
+    }
+  ],
+  "date": "2026-09-12T05:44:31",
+  "failures": []
+}

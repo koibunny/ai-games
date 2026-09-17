@@ -1,0 +1,23 @@
+{
+  "version": "0.2-dev",
+  "engine": "4.6.2.stable.official.71f334935",
+  "built_at": "2026-09-12T06:13:47.3089149+08:00",
+  "independent_headless_start_exit_code": 0,
+  "logic_checks": 63,
+  "logic_failures": 0,
+  "ui_checks": 19,
+  "ui_failures": 0,
+  "ui_scope": "Source project driven with actual mouse and physical-key events; exported package independently smoke-started",
+  "artifacts": [
+    {
+      "file": "builds\\TuckerVillage.exe",
+      "bytes": 104653312,
+      "sha256": "3B2D3F99BD640961AAD1A1A200F0F7233B7DE45B02801CE22D3224DC294D93D1"
+    },
+    {
+      "file": "builds\\TuckerVillage.pck",
+      "bytes": 89544,
+      "sha256": "C766FF6AAF8F58172A3E09940C4AAFD1167F3E90E78CD81298621FC93B732C74"
+    }
+  ]
+}

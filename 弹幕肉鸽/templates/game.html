@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"/>
+<title>星隙 · BULLET ROGUE</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/game.css">
+<link rel="stylesheet" href="/static/flight-theme.css">
+</head>
+<body>
+<div id="app">
+  <div id="hud"><div class="hud-brand">◈ 星隙 <span>FLIGHT DECK</span></div>
+    <div class="row">
+      <div class="hearts" id="hearts"></div>
+      <div class="stat">文明 <b id="civ">1</b> · 波次 <b id="wave">1</b>/12 · <span id="timer">00:00</span></div>
+      <div class="stat">分数 <b id="score">0</b></div>
+    </div>
+    <div id="bossbar"><div class="bossname" id="bossname"></div><div id="bossfill"></div></div>
+    <div class="row"><div class="civbar"><div id="civfill"></div></div>
+      <span id="autofire" title="开火方式（F 键切换）：自动开火 / 按住左键手动开火">🔫 自动</span></div>
+  </div>
+
+  <div id="stage">
+    <canvas id="game"></canvas>
+    <div id="banner"></div>
+    <!-- 抽卡：浮在右上角，不暂停游戏，按 1/2/3 直接选 -->
+    <div id="pickzone" class="hidden">
+      <div class="pz-head">
+        <span class="pz-title">抽 卡</span>
+        <span class="pz-src" id="picksrc"></span>
+        <span class="pz-num" id="picknum"></span>
+        <span class="pz-skip" id="skipbtn" title="放弃这次抽卡，换 1 颗炸弹">跳过 ⏎</span>
+        <span class="pz-fold" id="pickfold" title="收起 / 展开（Tab 键）">▾</span>
+      </div>
+      <div class="cards" id="pickcards"></div>
+      <div class="pz-tip">按 1 / 2 / 3 或点击选择 · 0 换补给 · Tab 收起</div>
+    </div>
+    <div id="overlay">
+      <div id="menu">
+        <header class="menu-nav"><a class="brand" href="/">◈ <span>星隙<span class="brand-en">BULLET ROGUE</span></span></a><span class="nav-note">弹幕射击 · 随机构筑</span><span class="version">FLIGHT SYSTEM / 02</span></header>
+        <div class="menu-body">
+          <section class="menu-copy"><div class="eyebrow"><span></span> PILOT, YOUR NEXT RUN AWAITS</div>
+            <h1>穿越弹幕。<br><em>进化，无止境。</em></h1><p class="intro">驾驶「游隼」深入未知星域。在每一次交火中构筑火力，<br class="desktop-break">让一架战机，成为一支舰队。</p>
+            <div class="run-facts"><span><b>03</b> 文明星域</span><span><b>35</b> 构筑卡牌</span><span><b>∞</b> 进化航程</span></div>
+            <div class="setup-label">01 / 选择航行难度</div><div class="diff" id="diffs"><button data-d="easy">轻松<span>自由巡航</span></button><button data-d="normal" class="on">普通<span>标准任务</span></button><button data-d="hell">炼狱<span>极限突破</span></button></div>
+            <div class="pick-setting"><label for="pickmode">选卡节奏</label><select id="pickmode"><option value="pause">暂停战斗 · 从容构筑</option><option value="slow">慢动作 · 保持流动</option><option value="live">实时战斗 · 挑战操作</option></select></div>
+            <button class="btn launch" id="startbtn"><span>启 程</span><span class="launch-en">LAUNCH MISSION</span><span class="launch-arrow">↗</span></button>
+            <div class="control-note"><kbd>WASD</kbd> / 鼠标移动 · 自动开火 · <kbd>空格</kbd> 炸弹 · <kbd>P</kbd> 暂停</div>
+          </section>
+          <section class="hangar-panel"><div class="hangar-heading"><div><span class="eyebrow">YOUR AIRFRAME</span><h2>游隼 <span>/ PEREGRINE</span></h2></div><span class="status-pill">系统就绪</span></div>
+            <canvas id="hangar" aria-label="游隼战机动态预览"></canvas>
+            <div class="state-tabs" role="group" aria-label="预览飞船状态"><button class="on" data-preview="cruise">巡航</button><button data-preview="fire">开火</button><button data-preview="shield">护盾</button><button data-preview="hit">受击</button><button data-preview="critical">危急</button><button data-preview="evolved">进化</button></div>
+            <p id="previewdesc">银白复合装甲 · 双矢量推进器 · 核心判定点保持不变</p>
+            <div class="airframe-spec"><span>机体等级<b>MK 01 — 04</b></span><span>武器接口<b>MODULAR</b></span><span>驾驶辅助<b>ONLINE</b></span></div>
+          </section>
+        </div>
+        <footer class="menu-footer"><div><span class="eyebrow">FLIGHT RECORDS</span><span class="record-caption">本难度个人战绩 · 客户端成绩记录</span><div id="lb_menu"></div></div><details class="flight-manual"><summary>飞行手册 ↗</summary><p>移动受推进器速度限制；鼠标与触摸都可操纵。按 Shift 精细移动。选卡用 1 / 2 / 3，0 跳过换炸弹。每 12 波迎战文明旗舰。切出窗口自动暂停。</p><p>进化配方：冰霜 3＋穿甲 2；僚机 2＋僚机护盾 2；燃烧 3＋爆裂 2。跨文明保留构筑并获得补给。</p></details></footer>
+      </div>
+      <!-- 暂停 -->
+      <div id="pause" class="hidden" style="flex-direction:column;align-items:center;gap:12px;display:flex">
+        <div class="title" style="font-size:24px">已 暂 停</div>
+        <button class="btn" id="resumebtn">继续</button>
+        <button class="btn small" id="quitbtn">放弃本局</button>
+      </div>
+      <!-- 结算 -->
+      <div id="over" class="hidden" style="flex-direction:column;align-items:center;gap:12px;display:flex">
+        <div class="title" id="overtitle" style="font-size:26px">航 行 结 束</div>
+        <div class="res">
+          <div>分数<b id="r_score">0</b></div><div>波次<b id="r_wave">0</b></div>
+          <div>存活<b id="r_time">0s</b></div><div>击坠<b id="r_kills">0</b></div><div>擦弹<b id="r_graze">0</b></div><div>拦截<b id="r_guard">0</b></div>
+        </div>
+        <div class="build" id="r_build"></div><div id="runreport"></div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input type="text" id="r_name" maxlength="12" placeholder="署名"/>
+          <button class="btn small" id="submitbtn">记录战绩</button>
+        </div>
+        <p id="scorestatus" role="status"></p><div id="lbwrap"></div>
+        <button class="btn" id="againbtn">再 来 一 局</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="deck"><div id="flightpanel"><div class="flight-top"><span>游隼 / PEREGRINE</span><b id="shipmark">MK 01</b></div><div class="flight-status"><i></i><span id="flightstate">巡航就绪</span><span id="sectorname">霜环联邦</span></div><div class="armor-track"><div id="armorfill"></div></div><div class="weapon-stats"><span>基础弹伤 <b id="dpsvalue">10</b></span><span>齐射 / 秒 <b id="ratevalue">6.3</b></span></div><div id="evolutions">未激活进化</div></div>
+    <div class="deck-head"><span>卡组 · <span id="deckcount">0</span> 张 · 子弹 <b id="shotinfo">1</b> 发
+      <span id="shotcol" title="弹色随卡组成长升级" style="font-size:13px">●</span>
+      · <span id="layoutbtn" title="切换布局（自动/左右/上下）">⇄</span></span>
+      <span><span id="nextcard">下次抽卡 25s</span> · <span id="bombinfo">炸弹 2</span> · <span id="diffinfo">普通</span> ·
+      <span id="fxbtn" style="cursor:pointer" title="特效强度：极简/柔和/华丽">✨柔和</span>
+      <span id="bgbtn" style="cursor:pointer" title="背景：深空星域 / 像素点阵 / 自定义图 / 纯黑">🌌深空星域</span>
+      <span id="bgnext" style="cursor:pointer;display:none" title="换一张背景图">🖼</span>
+      <span id="mutebtn" style="cursor:pointer" title="音效开关">🔊</span></span></div>
+    <div id="chips"><span class="empty">尚未获得卡牌</span></div>
+    <!-- 音乐：放在右侧栏（PC）/ 底部栏（手机），不占顶部 -->
+    <div id="musbox">
+      <div class="mus-title" id="mustitle">背 景 音 乐 <span id="musfold" title="收起 / 展开">▾</span></div>
+      <div class="mus-row">
+        <span id="musicbtn" title="播放/暂停">🎵</span>
+        <span id="musicname" title="当前曲目">无音乐</span>
+        <span id="musicnext" title="下一首">⏭</span>
+      </div>
+      <input type="range" id="musicvol" min="0" max="100" value="45" title="音量"/>
+    </div>
+    <div id="hintbox">
+      <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>/方向键 移动 · 鼠标目标跟随<br/>
+      <kbd>Shift</kbd> 低速模式 · <kbd>空格</kbd> 炸弹 · <kbd>P</kbd> 暂停<br/>
+      抽卡用 <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 快速选择
+    </div>
+  </div>
+  <button id="bombbtn" class="hidden" style="position:absolute;right:10px;bottom:74px;z-index:6">💣 炸弹</button>
+  <button id="pausebtn" class="hidden" style="position:absolute;left:10px;bottom:74px;z-index:6">⏸</button>
+</div>
+
+<script>/*__FALLBACK__*/</script>
+<script src="/static/systems.js" defer></script>
+<script src="/static/ship.js" defer></script>
+<script src="/static/enemy-art.js" defer></script>
+<script src="/static/projectiles.js" defer></script>
+<script src="/static/core.js" defer></script>
+<script src="/static/space-background.js" defer></script>
+<script src="/static/background.js" defer></script>
+<script src="/static/enemies.js" defer></script>
+<script src="/static/combat.js" defer></script>
+<script src="/static/cards.js" defer></script>
+<script src="/static/simulation.js" defer></script>
+<script src="/static/render.js" defer></script>
+<script src="/static/game.js" defer></script>
+<div id="toast" role="status"></div></body>
+</html>

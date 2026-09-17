@@ -1,0 +1,327 @@
+{
+  "version": "v0.2-dev",
+  "created_at": "2026-09-13T09:01:18.6337337+08:00",
+  "source": "E:\\codex-project\\用AI做游戏\\塔克村突围",
+  "files": [
+    {
+      "path": "项目/.gitignore",
+      "bytes": 138,
+      "sha256": "06E2FADA2E049F76EBE8F33895519DCD52DB1322F79470A454B8872564C5CA46"
+    },
+    {
+      "path": "项目/.tools/godot/Godot_v4.6.2-stable_win64_console.exe",
+      "bytes": 198152,
+      "sha256": "2A12DF24D1545FF3924A1F40E8ED9F4EC7CE9B140814C1B566DCD2BDF7B79492"
+    },
+    {
+      "path": "项目/.tools/godot/Godot_v4.6.2-stable_win64.exe",
+      "bytes": 172388360,
+      "sha256": "975BF1D254B989EE12B64DF4D07DA692A31175F72424BAA180F1078BFC0D71B0"
+    },
+    {
+      "path": "项目/.tools/templates/windows_debug_x86_64.exe",
+      "bytes": 100775936,
+      "sha256": "0A6FB76B02E306F572B2C3C834EC3F9F27E43D067C5D8B8D2BE8FB385BB9F031"
+    },
+    {
+      "path": "项目/.tools/templates/windows_release_x86_64.exe",
+      "bytes": 104653312,
+      "sha256": "3B2D3F99BD640961AAD1A1A200F0F7233B7DE45B02801CE22D3224DC294D93D1"
+    },
+    {
+      "path": "项目/启动游戏.cmd",
+      "bytes": 363,
+      "sha256": "C75D727497C0538F1128F2C958693506BB3119EFA2108C0F28DFCFF43D001CD0"
+    },
+    {
+      "path": "项目/塔克村突围_深度优化策划.md",
+      "bytes": 81294,
+      "sha256": "33888D95BAE3BA96DAAFBBCF85E08883B9A3C1861A240437ECA87BAAFCACF3C5"
+    },
+    {
+      "path": "项目/塔克村突围_制作计划.md",
+      "bytes": 23063,
+      "sha256": "5FD14954DF33FE13CA6D84E821ED0A65E1D96177FDCAB46C62923C7DDBA50906"
+    },
+    {
+      "path": "项目/塔克村突围_制作任务看板.md",
+      "bytes": 8609,
+      "sha256": "D2AD7DA3B2F87ED8F1D268B25AF5D3F56C17486707602C78956975407ABD1ACA"
+    },
+    {
+      "path": "项目/原始补充策划_留档.txt",
+      "bytes": 14924,
+      "sha256": "3CBA7EEC08D4D89458E4D03ABABEB23D1840E18AEC2102C39EC10A27F0A22F6B"
+    },
+    {
+      "path": "项目/builds/试玩说明.md",
+      "bytes": 1412,
+      "sha256": "D54512D5379D1F010B0BBB999DAB4B504FA84B8BFEAC67CD99FE19BB49CAA3D9"
+    },
+    {
+      "path": "玩家存档/Windows/save.backup.json",
+      "bytes": 3176,
+      "sha256": "16469AFA054BBB9C7694904813F2ACEA68E1692852D228E9289AD5E69652B721"
+    },
+    {
+      "path": "玩家存档/Windows/save.json",
+      "bytes": 3176,
+      "sha256": "16469AFA054BBB9C7694904813F2ACEA68E1692852D228E9289AD5E69652B721"
+    },
+    {
+      "path": "项目/builds/TuckerVillage.exe",
+      "bytes": 104653312,
+      "sha256": "3B2D3F99BD640961AAD1A1A200F0F7233B7DE45B02801CE22D3224DC294D93D1"
+    },
+    {
+      "path": "项目/builds/TuckerVillage.pck",
+      "bytes": 89544,
+      "sha256": "C766FF6AAF8F58172A3E09940C4AAFD1167F3E90E78CD81298621FC93B732C74"
+    },
+    {
+      "path": "项目/CHANGELOG.md",
+      "bytes": 1867,
+      "sha256": "ED835CFCD066752F68B8FC7B06FDB63B9B66C7DDF32ED78E7D4A4C085A7191C3"
+    },
+    {
+      "path": "项目/docs/工程基线.md",
+      "bytes": 5542,
+      "sha256": "D385426DED20608DD04390DAB278E6D1181ABE6DED5A2C05A9B73FDB5C201232"
+    },
+    {
+      "path": "项目/game/data/skills.json",
+      "bytes": 5206,
+      "sha256": "9FB1508468E74DADACEBF5D95B182AAD1B194B32DC21D26E57C8B8CF1C98FF70"
+    },
+    {
+      "path": "项目/game/data/species.json",
+      "bytes": 2375,
+      "sha256": "3E31A91F2819A6BB9801E7F1A31293DE3FA10F041110561ECA09F10D44E1B423"
+    },
+    {
+      "path": "项目/game/export_presets.cfg",
+      "bytes": 835,
+      "sha256": "3D96643362A1101F9CD5669B2F933EDA086399C8B918ED8FBE4012733B075F48"
+    },
+    {
+      "path": "项目/game/icon.svg",
+      "bytes": 329,
+      "sha256": "DAE6389E442841FBEB5A54989ABB248428F83934EE00C3E4C1A1DD99CA7018FC"
+    },
+    {
+      "path": "项目/game/icon.svg.import",
+      "bytes": 1012,
+      "sha256": "E58E26BF531D6FAB5011E6375869E41C06F7C4FFE7A0D7CBB5F3B4A5854BB6AD"
+    },
+    {
+      "path": "项目/game/main.tscn",
+      "bytes": 269,
+      "sha256": "A095EB997EE97394503014FBE7FC2B5A4BECB465CD3641EE81556E44DBE3918C"
+    },
+    {
+      "path": "项目/game/project.godot",
+      "bytes": 654,
+      "sha256": "7C65444A6B11941BAB12AB49B606D61907DAFA0E5B609620E0599FA9E0110F72"
+    },
+    {
+      "path": "项目/game/scripts/battle.gd",
+      "bytes": 12128,
+      "sha256": "B740EAA3B4D193F9735F6ED1BC32AA5314A2710B7D30569C0606AAD2AA8D527F"
+    },
+    {
+      "path": "项目/game/scripts/battle.gd.uid",
+      "bytes": 19,
+      "sha256": "DE761CD1569114A3F437D6887EBE57D1EECF50C19B80B938274E523A6B012C08"
+    },
+    {
+      "path": "项目/game/scripts/catalog.gd",
+      "bytes": 4412,
+      "sha256": "695F055EAC0A5AD97CB3D3FBBF36A37D9645D65E2B67EE81A8CD3213AD9A64DE"
+    },
+    {
+      "path": "项目/game/scripts/catalog.gd.uid",
+      "bytes": 20,
+      "sha256": "F0B86848A7CDFD1FBC0EA59F9C4BC149555DB4FDB2A8E962695434B67B09BECE"
+    },
+    {
+      "path": "项目/game/scripts/creature_view.gd",
+      "bytes": 4586,
+      "sha256": "6C3DEC505D9E5B1D5361B71FC39E6E1ACE217AC28BC7135884864D181E4F2D05"
+    },
+    {
+      "path": "项目/game/scripts/creature_view.gd.uid",
+      "bytes": 20,
+      "sha256": "C9157D511211A7F33C2C9EFCD12CC34976799CDDD217AC3F0DA10EBEC5FB1AAA"
+    },
+    {
+      "path": "项目/game/scripts/game_service.gd",
+      "bytes": 25602,
+      "sha256": "CAC5AD00522E922B4DDCCCEBDB5084A2B424050F836B02D2DCFCF10BF9CF3604"
+    },
+    {
+      "path": "项目/game/scripts/game_service.gd.uid",
+      "bytes": 20,
+      "sha256": "CC0FC48959639686503FD076B0DCC29A179608093FD942DD0FD65ED256D572FA"
+    },
+    {
+      "path": "项目/game/scripts/main.gd",
+      "bytes": 31957,
+      "sha256": "907662AA4472E751DE1B14507DC809BC7A115DD1BB7B22A533DCE7A7D4C53B81"
+    },
+    {
+      "path": "项目/game/scripts/main.gd.uid",
+      "bytes": 19,
+      "sha256": "B3261073674B5E49D35D4283836E9A6D6569E61F3875F01CCA78FCA035CE78E5"
+    },
+    {
+      "path": "项目/game/tests/smoke.gd",
+      "bytes": 597,
+      "sha256": "85C752C7EB26B21240C86B414C54204B7658C9171CAB421388F7D7D721BDEF35"
+    },
+    {
+      "path": "项目/game/tests/smoke.gd.uid",
+      "bytes": 20,
+      "sha256": "1A8EF714802E5356CFEE1F62DA00C9D949912F0EE7BA2B752EA3AEFAF21CCC22"
+    },
+    {
+      "path": "项目/game/tests/test_suite.gd",
+      "bytes": 13349,
+      "sha256": "33B9DF41DA1AC156569ECA24AF1E09C919214AB0FBE23AEDA47EF1DA59712053"
+    },
+    {
+      "path": "项目/game/tests/test_suite.gd.uid",
+      "bytes": 19,
+      "sha256": "0B1344C2D705F84F7A8D26299801F304440F0E0917BD685B1105B78FAD18D563"
+    },
+    {
+      "path": "项目/game/tests/ui_flow.gd",
+      "bytes": 6296,
+      "sha256": "7AE7840203822CFA67E78AC6688CEC2718087538CD7C8E9C71AEF480097B3043"
+    },
+    {
+      "path": "项目/game/tests/ui_flow.gd.uid",
+      "bytes": 20,
+      "sha256": "8098FF900439A8CBB18A91795D733D26A7A0751DE5BCA5A33124BF4FCEB619C7"
+    },
+    {
+      "path": "项目/README.md",
+      "bytes": 7391,
+      "sha256": "CFA11DCE13CC66A97E03768A518B8F20B0EB0652D0DBD6213FCF74BADA8E58B3"
+    },
+    {
+      "path": "项目/tools/build.ps1",
+      "bytes": 792,
+      "sha256": "AF48B9FE24E7931A35E773CC23598D0600C6E04376E1C8A34D7166564A978934"
+    },
+    {
+      "path": "项目/tools/save-version.ps1",
+      "bytes": 5811,
+      "sha256": "E95F536665464E911937752BA978FCD68BD78FCFE4FB6298AE1318A6B87C72DB"
+    },
+    {
+      "path": "项目/tools/verify_ui.ps1",
+      "bytes": 570,
+      "sha256": "83C6533048735834EF70C7E9FDFBC0FC33927B09BA96926FA7083BC2F5CAA31E"
+    },
+    {
+      "path": "项目/tools/verify.ps1",
+      "bytes": 431,
+      "sha256": "F94034637D550508BD882CBC6A7223426515FADB39B5DE4417D1D72E4DD82D00"
+    },
+    {
+      "path": "项目/verification/01-title.png",
+      "bytes": 65828,
+      "sha256": "15B62453AB6E5BEF3BA50BA9BA49A30A66A041632A3D2D77E67EB1908171205A"
+    },
+    {
+      "path": "项目/verification/02-village.png",
+      "bytes": 123903,
+      "sha256": "AE8466128225F212026FCC1A51F7E2FC6F1AF9AD426160EE749BD3A4F40BEEBD"
+    },
+    {
+      "path": "项目/verification/03-exploration.png",
+      "bytes": 92266,
+      "sha256": "02C05A03F13B50C98C6B5117606B5FA9E42DD42458871F4700066CC3D0C86270"
+    },
+    {
+      "path": "项目/verification/04-battle.png",
+      "bytes": 109166,
+      "sha256": "1E2395951ED84D19DB665DB76140664C004B9ADE77345AC0DEE16B0A55FB5A53"
+    },
+    {
+      "path": "项目/verification/05-bag.png",
+      "bytes": 84374,
+      "sha256": "9A2498C5115CFCD92058F5D1B25B0BE0200CD4918691EFCA1D6BEE705A55C282"
+    },
+    {
+      "path": "项目/verification/验证记录.md",
+      "bytes": 4260,
+      "sha256": "7EC4DEA2CE21F89A1BBA93C0041DB602358A3F01C4BB1212BCDE3DB5294222B3"
+    },
+    {
+      "path": "项目/verification/build_manifest.json",
+      "bytes": 751,
+      "sha256": "4B5434E12C941D3BA16426791EA8D72CA04E7CF7C694B1782D543710981A036A"
+    },
+    {
+      "path": "项目/verification/test_results.json",
+      "bytes": 108,
+      "sha256": "9922A32ADCFDAF2D6783CE002F2231428FFC111269BFD1E4559B95093C595D4D"
+    },
+    {
+      "path": "项目/verification/v02-ui/01-title.png",
+      "bytes": 61330,
+      "sha256": "D15563C088648CFD55EB27BA7CDA4AC63AE22670E86E9AB79DC89D57FFE1584B"
+    },
+    {
+      "path": "项目/verification/v02-ui/02-onboarding.png",
+      "bytes": 112103,
+      "sha256": "06A59067FEB520509C610D30FC9632A06D02F496BFA44B5FD6435031644B9E1C"
+    },
+    {
+      "path": "项目/verification/v02-ui/03-village.png",
+      "bytes": 131211,
+      "sha256": "AA8A64C34EA65204A8997595C051F3B5CB564125FA2E9711B375E2159B42C7DF"
+    },
+    {
+      "path": "项目/verification/v02-ui/04-exploration.png",
+      "bytes": 109814,
+      "sha256": "8C9036BAC15DEA77C68726321804692699F0E9F1740788F0BE87EA37F24439F1"
+    },
+    {
+      "path": "项目/verification/v02-ui/05-battle.png",
+      "bytes": 120091,
+      "sha256": "18282BED2F6377A3B20C230300950EEDDF16AFE8E80AC942142B0EEBD8B21EE3"
+    },
+    {
+      "path": "项目/verification/v02-ui/06-capture-report.png",
+      "bytes": 58453,
+      "sha256": "D9ED1F6E18C3A2BB39F190EF3C38E736E734D298B9F430D1CA021D1F0B2696DC"
+    },
+    {
+      "path": "项目/verification/v02-ui/07-settlement.png",
+      "bytes": 69664,
+      "sha256": "0D7A209EBFE0ED01A5AFE551D37B983DFA0B16B963CAC46A1C679B2192B78F52"
+    },
+    {
+      "path": "项目/verification/v02-ui/08-shop.png",
+      "bytes": 92145,
+      "sha256": "146B92C797FA187C592DEE77F31F34C363129086070A6293461A7F4D64138F83"
+    },
+    {
+      "path": "项目/verification/v02-ui/09-codex.png",
+      "bytes": 79670,
+      "sha256": "180F246C5BF2FD62985629DBB0281F98F323A71BD368D31B30890F62437699BD"
+    },
+    {
+      "path": "项目/verification/v02-ui/10-wheat-patrol.png",
+      "bytes": 102640,
+      "sha256": "6D42DBDB2348B5B29DE05C472B1D863730AFFF2DD36A7B798ACE7397D341B2D5"
+    },
+    {
+      "path": "项目/verification/v02-ui/ui_results.json",
+      "bytes": 2034,
+      "sha256": "F871A0F9BA2B804B587069B4AC8E9E57624D325C957777E7CA90DC8459BFBDE8"
+    }
+  ]
+}

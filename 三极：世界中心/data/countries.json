@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "novia",
+      "name": "诺维亚",
+      "short_name": "诺",
+      "symbol": "N",
+      "color": "#38bdf8",
+      "start_tile": 0,
+      "human": true,
+      "trait": "金融与影响力",
+      "initial_resources": {"money": 1500, "industry": 100, "food": 60, "population": 24, "influence": 35},
+      "initial_military": 28,
+      "initial_deterrence": 8
+    },
+    {
+      "id": "astra",
+      "name": "阿斯特拉",
+      "short_name": "阿",
+      "symbol": "A",
+      "color": "#22c55e",
+      "start_tile": 12,
+      "human": false,
+      "trait": "工业与民生",
+      "initial_resources": {"money": 1150, "industry": 170, "food": 90, "population": 28, "influence": 20},
+      "initial_military": 40,
+      "initial_deterrence": 12
+    },
+    {
+      "id": "sairen",
+      "name": "赛伦",
+      "short_name": "赛",
+      "symbol": "S",
+      "color": "#f97316",
+      "start_tile": 24,
+      "human": false,
+      "trait": "军事与威慑",
+      "initial_resources": {"money": 900, "industry": 140, "food": 60, "population": 24, "influence": 15},
+      "initial_military": 62,
+      "initial_deterrence": 22
+    }
+  ]
+}

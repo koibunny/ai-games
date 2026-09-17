@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "interval_turns": 10,
+  "influence_to_money": 3,
+  "control_turns": 10,
+  "refund_second": 0.5,
+  "refund_third": 0.8
+}
+

@@ -1,0 +1,16 @@
+# Local tools, generated output and player progress
+.tools/
+.saves/
+builds/*
+!builds/试玩说明.md
+game/.godot/
+verification/*.log
+verification/tests_*/
+verification/ui-save/
+verification/ui-flow-*/
+*.lnk
+*.tmp
+# Local credentials and environment settings
+.env
+.env.*
+!.env.example

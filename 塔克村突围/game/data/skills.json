@@ -1,0 +1,252 @@
+[
+  {
+    "id": "tackle",
+    "name": "撞击",
+    "element": "neutral",
+    "stance": "attack",
+    "power": 26,
+    "pp": 16,
+    "effect": "none",
+    "description": "朴实的中性攻击。"
+  },
+  {
+    "id": "harden",
+    "name": "硬化",
+    "element": "neutral",
+    "stance": "defense",
+    "power": 0,
+    "pp": 8,
+    "effect": "def_up",
+    "description": "防御＋1；当回合减伤。"
+  },
+  {
+    "id": "iron",
+    "name": "铁膜",
+    "element": "metal",
+    "stance": "defense",
+    "power": 0,
+    "pp": 6,
+    "effect": "shield15",
+    "description": "当回合获得15%HP护盾。"
+  },
+  {
+    "id": "vine",
+    "name": "鞭藤抽",
+    "element": "wood",
+    "stance": "attack",
+    "power": 30,
+    "pp": 12,
+    "effect": "none",
+    "description": "挥动藤蔓攻击。"
+  },
+  {
+    "id": "sleep",
+    "name": "眠粉",
+    "element": "wood",
+    "stance": "status",
+    "power": 0,
+    "pp": 4,
+    "effect": "sleep",
+    "description": "70%概率睡眠，跳过一次技能行动。"
+  },
+  {
+    "id": "bite",
+    "name": "燎原咬",
+    "element": "fire",
+    "stance": "attack",
+    "power": 30,
+    "pp": 12,
+    "effect": "burn20",
+    "description": "20%概率灼烧。"
+  },
+  {
+    "id": "wall",
+    "name": "磐石壁",
+    "element": "earth",
+    "stance": "defense",
+    "power": 0,
+    "pp": 5,
+    "effect": "shield20",
+    "description": "当回合获得20%HP护盾。"
+  },
+  {
+    "id": "spore",
+    "name": "孢囊炸",
+    "element": "wood",
+    "stance": "attack",
+    "power": 24,
+    "pp": 10,
+    "effect": "poison40",
+    "description": "40%概率中毒。"
+  },
+  {
+    "id": "photosynthesis",
+    "name": "光合",
+    "element": "wood",
+    "stance": "status",
+    "power": 0,
+    "pp": 3,
+    "effect": "heal30",
+    "description": "回复自身30%最大HP。"
+  },
+  {
+    "id": "wave",
+    "name": "激浪扑",
+    "element": "water",
+    "stance": "attack",
+    "power": 30,
+    "pp": 12,
+    "effect": "none",
+    "description": "掀起浪花，冲击目标。"
+  },
+  {
+    "id": "waterwall",
+    "name": "水幕",
+    "element": "water",
+    "stance": "defense",
+    "power": 0,
+    "pp": 6,
+    "effect": "clean",
+    "description": "解除灼烧或割裂。"
+  },
+  {
+    "id": "rock",
+    "name": "崩岩砸",
+    "element": "earth",
+    "stance": "attack",
+    "power": 34,
+    "pp": 10,
+    "effect": "none",
+    "description": "沉重的岩土攻击。"
+  },
+  {
+    "id": "spike",
+    "name": "尖石刺",
+    "element": "earth",
+    "stance": "attack",
+    "power": 25,
+    "pp": 10,
+    "effect": "bleed30",
+    "description": "30%概率割裂。"
+  },
+  {
+    "id": "sand",
+    "name": "陷沙",
+    "element": "earth",
+    "stance": "status",
+    "power": 0,
+    "pp": 6,
+    "effect": "sand",
+    "description": "目标速度－1，下次普通逃跑失败。"
+  },
+  {
+    "id": "wet",
+    "name": "涡旋纹",
+    "element": "water",
+    "stance": "status",
+    "power": 0,
+    "pp": 6,
+    "effect": "wet85",
+    "description": "85%概率浸透，使目标减速。"
+  },
+  {
+    "id": "waterblade",
+    "name": "水刃斩",
+    "element": "water",
+    "stance": "attack",
+    "power": 34,
+    "pp": 8,
+    "effect": "none",
+    "description": "锋利的流水刃。"
+  },
+  {
+    "id": "bubble",
+    "name": "泡沫黏",
+    "element": "water",
+    "stance": "status",
+    "power": 0,
+    "pp": 6,
+    "effect": "slow",
+    "description": "目标速度－1。"
+  },
+  {
+    "id": "reflect",
+    "name": "鳞弹反",
+    "element": "metal",
+    "stance": "defense",
+    "power": 0,
+    "pp": 4,
+    "effect": "reflect",
+    "description": "反弹本回合首次HP伤害的30%。"
+  },
+  {
+    "id": "clasp",
+    "name": "合叶扣",
+    "element": "wood",
+    "stance": "attack",
+    "power": 24,
+    "pp": 4,
+    "effect": "mercy",
+    "description": "直接伤害至少给目标留下1HP。"
+  },
+  {
+    "id": "carry",
+    "name": "驮火",
+    "element": "fire",
+    "stance": "defense",
+    "power": 0,
+    "pp": 4,
+    "effect": "carry",
+    "description": "防御＋1，解除自身浸透。"
+  },
+  {
+    "id": "roll",
+    "name": "滚盔",
+    "element": "earth",
+    "stance": "attack",
+    "power": 28,
+    "pp": 4,
+    "effect": "roll",
+    "description": "上回合成功防御则威力＋10。"
+  },
+  {
+    "id": "cloud",
+    "name": "迷孢云",
+    "element": "wood",
+    "stance": "status",
+    "power": 0,
+    "pp": 4,
+    "effect": "cloud",
+    "description": "60%概率睡眠；成功则目标防御－1。"
+  },
+  {
+    "id": "hide",
+    "name": "隐态",
+    "element": "water",
+    "stance": "defense",
+    "power": 0,
+    "pp": 4,
+    "effect": "hide",
+    "description": "下一回合结束前，普通逃跑必成功。"
+  },
+  {
+    "id": "burrow",
+    "name": "遁地突",
+    "element": "earth",
+    "stance": "attack",
+    "power": 40,
+    "pp": 4,
+    "effect": "burrow",
+    "description": "后手出击；本回合先受伤则威力降至30。"
+  },
+  {
+    "id": "electric",
+    "name": "放电潮",
+    "element": "water",
+    "stance": "attack",
+    "power": 26,
+    "pp": 4,
+    "effect": "electric",
+    "description": "45%麻痹；浸透目标转为80%，并清除浸透。"
+  }
+]

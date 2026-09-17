@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+br_key.pem
+br_cert.pem
+bullet_rogue.json
+leaderboard.json
+.br-*.tmp
+music/*
+!music/弹壳节拍.mp3
+bg/
+bullet_rogue.py.bak

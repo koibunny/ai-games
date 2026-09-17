@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "residential",
+      "name": "住宅区",
+      "cost": 100,
+      "upgrade_cost": [70, 120],
+      "yield": {"population": 2, "money": 5},
+      "upkeep": {},
+      "tags": ["civil"],
+      "defense": 1,
+      "color": "#7dd3fc"
+    },
+    {
+      "id": "commercial",
+      "name": "商业区",
+      "cost": 150,
+      "upgrade_cost": [105, 180],
+      "yield": {"money": 30, "influence": 1},
+      "upkeep": {},
+      "tags": ["economy"],
+      "defense": 1,
+      "color": "#fde68a"
+    },
+    {
+      "id": "industrial",
+      "name": "工业区",
+      "cost": 180,
+      "upgrade_cost": [125, 215],
+      "yield": {"industry": 4, "money": 10},
+      "upkeep": {"food": -1},
+      "tags": ["industry"],
+      "defense": 2,
+      "color": "#cbd5e1"
+    },
+    {
+      "id": "agriculture",
+      "name": "农业区",
+      "cost": 120,
+      "upgrade_cost": [85, 145],
+      "yield": {"food": 4},
+      "upkeep": {},
+      "tags": ["civil"],
+      "defense": 1,
+      "color": "#86efac"
+    },
+    {
+      "id": "energy",
+      "name": "能源站",
+      "cost": 200,
+      "upgrade_cost": [140, 240],
+      "yield": {"industry": 5},
+      "upkeep": {"money": -8},
+      "tags": ["industry", "military_key"],
+      "defense": 3,
+      "color": "#facc15"
+    },
+    {
+      "id": "tech_park",
+      "name": "科技园",
+      "cost": 220,
+      "upgrade_cost": [155, 265],
+      "yield": {"influence": 3, "money": 10},
+      "upkeep": {"money": -6},
+      "tags": ["tech"],
+      "defense": 2,
+      "color": "#a78bfa"
+    },
+    {
+      "id": "financial_district",
+      "name": "金融区",
+      "cost": 300,
+      "upgrade_cost": [210, 360],
+      "yield": {"money": 50, "influence": 2},
+      "upkeep": {"money": -8},
+      "tags": ["financial_key"],
+      "defense": 2,
+      "color": "#60a5fa"
+    },
+    {
+      "id": "military_base",
+      "name": "军事基地",
+      "cost": 280,
+      "upgrade_cost": [195, 335],
+      "yield": {"military": 5, "deterrence": 2},
+      "upkeep": {"industry": -2},
+      "tags": ["military_key"],
+      "defense": 6,
+      "color": "#fb923c"
+    },
+    {
+      "id": "port",
+      "name": "港口",
+      "cost": 250,
+      "upgrade_cost": [175, 300],
+      "yield": {"money": 20, "industry": 2},
+      "upkeep": {"money": -5},
+      "tags": ["hub", "military_key"],
+      "defense": 3,
+      "color": "#67e8f9"
+    },
+    {
+      "id": "media_center",
+      "name": "媒体中心",
+      "cost": 200,
+      "upgrade_cost": [140, 240],
+      "yield": {"influence": 4},
+      "upkeep": {"money": -5},
+      "tags": ["media"],
+      "defense": 1,
+      "color": "#f0abfc"
+    },
+    {
+      "id": "world_exchange",
+      "name": "世界交易所",
+      "cost": 0,
+      "upgrade_cost": [],
+      "yield": {"money": 100, "influence": 6},
+      "upkeep": {"money": -15},
+      "tags": ["world_core", "financial_key"],
+      "defense": 4,
+      "color": "#93c5fd"
+    },
+    {
+      "id": "world_military_center",
+      "name": "世界军事中心",
+      "cost": 0,
+      "upgrade_cost": [],
+      "yield": {"military": 12, "deterrence": 8},
+      "upkeep": {"industry": -4},
+      "tags": ["world_core", "military_key"],
+      "defense": 7,
+      "color": "#fdba74"
+    },
+    {
+      "id": "event",
+      "name": "事件格",
+      "cost": 0,
+      "upgrade_cost": [],
+      "yield": {},
+      "upkeep": {},
+      "tags": ["special"],
+      "defense": 0,
+      "color": "#e879f9"
+    },
+    {
+      "id": "opportunity",
+      "name": "机会格",
+      "cost": 0,
+      "upgrade_cost": [],
+      "yield": {},
+      "upkeep": {},
+      "tags": ["special"],
+      "defense": 0,
+      "color": "#c4b5fd"
+    },
+    {
+      "id": "auction",
+      "name": "竞标格",
+      "cost": 0,
+      "upgrade_cost": [],
+      "yield": {},
+      "upkeep": {},
+      "tags": ["special", "auction"],
+      "defense": 0,
+      "color": "#fbbf24"
+    }
+  ]
+}
+

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "personalities": {
+    "novia": {"buy": 0.8, "upgrade": 0.7, "financial_attack": 0.9, "military_attack": 0.3, "auction": 0.8},
+    "astra": {"buy": 0.7, "upgrade": 0.9, "financial_attack": 0.4, "military_attack": 0.4, "auction": 0.6},
+    "sairen": {"buy": 0.5, "upgrade": 0.5, "financial_attack": 0.3, "military_attack": 0.9, "auction": 0.7}
+  }
+}
+

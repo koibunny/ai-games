@@ -1,0 +1,636 @@
+{
+  "version": 1,
+  "map_size": [
+    1600,
+    960
+  ],
+  "cell_size": 16,
+  "starting_resources": {
+    "money": 650,
+    "industry": 170,
+    "food": 150
+  },
+  "population_cap": 24,
+  "income_interval": 10,
+  "event_interval": 45,
+  "ai_train_interval": 18,
+  "ai_first_attack": 120,
+  "ai_attack_interval": 45,
+  "match_modes": {
+    "practice": {
+      "name": "新手练习",
+      "ai_enabled": false,
+      "dual_victory": false,
+      "starting_resources": {
+        "money": 1000,
+        "industry": 350,
+        "food": 300
+      }
+    },
+    "relaxed": {
+      "name": "轻松对战",
+      "ai_enabled": true,
+      "ai_first_attack": 240,
+      "ai_train_interval": 30,
+      "ai_attack_interval": 75,
+      "army_limit": 8
+    },
+    "standard": {
+      "name": "标准对战",
+      "ai_enabled": true
+    }
+  },
+  "fog": {
+    "radius": {
+      "worker": 180,
+      "soldier": 240,
+      "archer": 280,
+      "cavalry": 340,
+      "siege": 300,
+      "hq": 330,
+      "barracks": 240,
+      "market": 180,
+      "tower": 300,
+      "mercenary": 250,
+      "guard": 240,
+      "raider": 340
+    }
+  },
+  "repair": {
+    "interval": 1,
+    "amount": 8,
+    "cost": {
+      "industry": 1
+    }
+  },
+  "defense": {
+    "ai_start": 180
+  },
+  "development": {
+    "cost": {
+      "money": 200,
+      "industry": 100,
+      "food": 80
+    },
+    "duration": 25,
+    "ai_start": 180,
+    "tier3": {
+      "cost": {
+        "money": 420,
+        "industry": 220,
+        "food": 160
+      },
+      "duration": 60,
+      "ai_start": 420
+    },
+    "tier3_population_bonus": 12,
+    "tier3_income_multiplier": 1.5
+  },
+  "territory": {
+    "rent_multipliers": [
+      1,
+      1.5,
+      2
+    ],
+    "upgrade_price_rates": [
+      0.65,
+      1
+    ],
+    "capture_seconds": 15,
+    "ai_start": 20,
+    "ai_interval": 5,
+    "ai_reserve": 120,
+    "ai_base_alert_radius": 240
+  },
+  "units": {
+    "worker": {
+      "name": "工人",
+      "hp": 55,
+      "speed": 88,
+      "cost": {
+        "money": 30,
+        "food": 35
+      },
+      "duration": 5,
+      "carry": 12,
+      "harvest_time": 2.5
+    },
+    "soldier": {
+      "name": "步兵",
+      "hp": 95,
+      "speed": 100,
+      "cost": {
+        "money": 35,
+        "industry": 20,
+        "food": 25
+      },
+      "duration": 6,
+      "damage": 12,
+      "range": 110,
+      "cooldown": 0.9,
+      "sight": 150,
+      "bonus": {
+        "cavalry": 2
+      },
+      "role": "反骑兵 · 对骑兵伤害 ×2"
+    },
+    "archer": {
+      "name": "射手",
+      "hp": 65,
+      "speed": 85,
+      "cost": {
+        "money": 45,
+        "industry": 30,
+        "food": 20
+      },
+      "duration": 7,
+      "damage": 15,
+      "range": 195,
+      "cooldown": 1.2,
+      "sight": 235,
+      "required_tier": 2,
+      "bonus": {
+        "soldier": 1.6
+      },
+      "role": "远程压制 · 对步兵伤害 ×1.6"
+    },
+    "cavalry": {
+      "name": "骑兵",
+      "hp": 140,
+      "speed": 145,
+      "cost": {
+        "money": 65,
+        "industry": 25,
+        "food": 50
+      },
+      "duration": 9,
+      "damage": 10,
+      "range": 45,
+      "cooldown": 0.8,
+      "sight": 180,
+      "attack_style": "melee",
+      "required_tier": 2,
+      "bonus": {
+        "archer": 2,
+        "siege": 2
+      },
+      "role": "快速突袭 · 克制射手与投石车"
+    },
+    "siege": {
+      "name": "投石车",
+      "hp": 90,
+      "speed": 58,
+      "cost": {
+        "money": 120,
+        "industry": 80,
+        "food": 20
+      },
+      "duration": 14,
+      "damage": 6,
+      "range": 270,
+      "cooldown": 3,
+      "sight": 300,
+      "required_tier": 2,
+      "building_bonus": 12,
+      "prefer_buildings": true,
+      "role": "远程攻城 · 对建筑伤害 ×12"
+    },
+    "mercenary": {
+      "name": "雇佣兵",
+      "hp": 80,
+      "speed": 105,
+      "cost": {
+        "money": 70,
+        "food": 20
+      },
+      "duration": 5,
+      "damage": 11,
+      "range": 100,
+      "cooldown": 0.8,
+      "sight": 160,
+      "required_tier": 2,
+      "nation": "novia",
+      "role": "金钱募兵 · 不耗工业，训练迅速"
+    },
+    "guard": {
+      "name": "重装卫士",
+      "hp": 210,
+      "speed": 68,
+      "cost": {
+        "money": 50,
+        "industry": 60,
+        "food": 40
+      },
+      "duration": 12,
+      "damage": 14,
+      "range": 50,
+      "cooldown": 1,
+      "sight": 150,
+      "attack_style": "melee",
+      "required_tier": 2,
+      "nation": "astra",
+      "role": "重装近战 · 高生命吸收火力"
+    },
+    "raider": {
+      "name": "掠夺者",
+      "hp": 85,
+      "speed": 132,
+      "cost": {
+        "money": 45,
+        "industry": 20,
+        "food": 35
+      },
+      "duration": 7,
+      "damage": 9,
+      "range": 45,
+      "cooldown": 0.7,
+      "sight": 200,
+      "attack_style": "melee",
+      "required_tier": 2,
+      "nation": "seren",
+      "bonus": {
+        "worker": 2.5
+      },
+      "role": "经济突袭 · 对工人伤害 ×2.5"
+    }
+  },
+  "buildings": {
+    "hq": {
+      "name": "指挥中心",
+      "hp": 1000,
+      "radius": 44,
+      "cost": {},
+      "duration": 0
+    },
+    "barracks": {
+      "name": "兵营",
+      "hp": 480,
+      "radius": 36,
+      "cost": {
+        "money": 140,
+        "industry": 80
+      },
+      "duration": 12
+    },
+    "market": {
+      "name": "市场",
+      "hp": 340,
+      "radius": 32,
+      "cost": {
+        "money": 200,
+        "industry": 60
+      },
+      "duration": 10,
+      "rent_bonus": 25
+    },
+    "tower": {
+      "name": "哨塔",
+      "hp": 600,
+      "radius": 26,
+      "cost": {
+        "money": 140,
+        "industry": 90
+      },
+      "duration": 18,
+      "damage": 18,
+      "range": 210,
+      "cooldown": 1.2
+    }
+  },
+  "districts": [
+    {
+      "id": 0,
+      "name": "河湾农庄",
+      "rect": [
+        510,
+        220,
+        210,
+        180
+      ],
+      "price": 180,
+      "rent": 25,
+      "food": 8
+    },
+    {
+      "id": 1,
+      "name": "渡口商埠",
+      "rect": [
+        590,
+        565,
+        180,
+        170
+      ],
+      "price": 220,
+      "rent": 35,
+      "food": 0
+    },
+    {
+      "id": 2,
+      "name": "北岸商街",
+      "rect": [
+        940,
+        220,
+        200,
+        170
+      ],
+      "price": 260,
+      "rent": 45,
+      "food": 0
+    },
+    {
+      "id": 3,
+      "name": "中央贸易所",
+      "rect": [
+        950,
+        575,
+        210,
+        175
+      ],
+      "price": 320,
+      "rent": 60,
+      "food": 0
+    }
+  ],
+  "base_income": 12,
+  "nations": {
+    "novia": {
+      "name": "诺维亚",
+      "summary": "金融与影响力",
+      "traits": {
+        "income_multiplier": 1.2,
+        "rent_multiplier": 1.2,
+        "train_duration_multiplier": 1.1
+      },
+      "description": "基础收入与地产租金 +20%，军事训练耗时 +10%。",
+      "ai_opponent": "seren"
+    },
+    "astra": {
+      "name": "阿斯特拉",
+      "summary": "工业与民生",
+      "traits": {
+        "carry_multiplier": 1.25,
+        "build_speed_multiplier": 1.2
+      },
+      "description": "工人运载量 +25%，建筑施工速度 +20%。",
+      "ai_opponent": "novia"
+    },
+    "seren": {
+      "name": "赛伦",
+      "summary": "军事与威慑",
+      "traits": {
+        "damage_multiplier": 1.15,
+        "income_multiplier": 0.9
+      },
+      "description": "部队与哨塔伤害 +15%，基础收入 -10%。",
+      "ai_opponent": "astra"
+    }
+  },
+  "techs": {
+    "logistics": {
+      "name": "高效物流",
+      "branch": "经济",
+      "cost": {
+        "money": 120,
+        "industry": 40,
+        "food": 30
+      },
+      "duration": 20,
+      "required_tier": 2,
+      "effects": {
+        "carry_multiplier": 0.33
+      },
+      "description": "工人运载量 +33%。"
+    },
+    "market_network": {
+      "name": "市场网络",
+      "branch": "经济",
+      "cost": {
+        "money": 150,
+        "food": 50
+      },
+      "duration": 25,
+      "required_tier": 2,
+      "effects": {
+        "rent_multiplier": 0.15
+      },
+      "description": "地产租金 +15%（结算单列）。"
+    },
+    "steel_weapons": {
+      "name": "锻钢武器",
+      "branch": "军事",
+      "cost": {
+        "money": 150,
+        "industry": 80,
+        "food": 40
+      },
+      "duration": 25,
+      "required_tier": 2,
+      "effects": {
+        "damage_multiplier": 0.12
+      },
+      "description": "部队与哨塔伤害 +12%。"
+    },
+    "field_drills": {
+      "name": "战地操练",
+      "branch": "军事",
+      "cost": {
+        "money": 120,
+        "industry": 60,
+        "food": 60
+      },
+      "duration": 20,
+      "required_tier": 2,
+      "effects": {
+        "train_speed": 0.15
+      },
+      "description": "训练耗时 -15%。"
+    },
+    "masonry": {
+      "name": "石匠工艺",
+      "branch": "防御",
+      "cost": {
+        "money": 140,
+        "industry": 90
+      },
+      "duration": 25,
+      "required_tier": 2,
+      "effects": {
+        "build_speed": 0.25
+      },
+      "description": "施工与维修速度 +25%。"
+    },
+    "watchtower": {
+      "name": "瞭望塔楼",
+      "branch": "防御",
+      "cost": {
+        "money": 100,
+        "industry": 70
+      },
+      "duration": 20,
+      "required_tier": 2,
+      "effects": {
+        "tower_range_flat": 30
+      },
+      "description": "哨塔射程 +30。"
+    },
+    "cartography": {
+      "name": "测绘术",
+      "branch": "民生",
+      "cost": {
+        "money": 90,
+        "industry": 40,
+        "food": 30
+      },
+      "duration": 15,
+      "required_tier": 1,
+      "effects": {
+        "sight_multiplier": 0.25
+      },
+      "description": "单位视野 +25%。"
+    },
+    "finance_network": {
+      "name": "金融网络",
+      "branch": "经济",
+      "cost": {
+        "money": 300,
+        "industry": 100,
+        "food": 60
+      },
+      "duration": 40,
+      "required_tier": 3,
+      "effects": {
+        "rent_multiplier": 0.2
+      },
+      "description": "地产租金 +20%（结算单列）。"
+    },
+    "legion_drills": {
+      "name": "军团操练",
+      "branch": "军事",
+      "cost": {
+        "money": 260,
+        "industry": 140,
+        "food": 80
+      },
+      "duration": 40,
+      "required_tier": 3,
+      "effects": {
+        "train_speed": 0.2
+      },
+      "description": "训练耗时 -20%。"
+    },
+    "bulwark": {
+      "name": "要塞壁垒",
+      "branch": "防御",
+      "cost": {
+        "money": 240,
+        "industry": 160,
+        "food": 60
+      },
+      "duration": 40,
+      "required_tier": 3,
+      "effects": {
+        "tower_damage": 0.15,
+        "tower_range_flat": 15
+      },
+      "description": "哨塔伤害 +15%，射程 +15。"
+    },
+    "prestige": {
+      "name": "威望",
+      "branch": "民生",
+      "cost": {
+        "money": 200,
+        "industry": 80,
+        "food": 120
+      },
+      "duration": 35,
+      "required_tier": 3,
+      "effects": {
+        "victory_gain": 0.25
+      },
+      "description": "双中心进度获取 +25%（衰减不变）。"
+    },
+    "agronomy": {
+      "name": "农艺改良",
+      "branch": "民生",
+      "cost": {
+        "money": 100,
+        "industry": 30,
+        "food": 50
+      },
+      "duration": 15,
+      "required_tier": 1,
+      "effects": {
+        "harvest_speed": 0.2
+      },
+      "description": "采集耗时 -20%。"
+    }
+  },
+  "three_nation": {
+    "home_areas": [[120, 270, 380, 445], [1150, 120, 330, 300], [1150, 560, 330, 300]],
+    "starts": [
+      {"hq": [300, 470], "workers": [[250, 560], [280, 575], [315, 565]], "soldiers": [[410, 410], [430, 435]], "deposits": [201, 202]},
+      {"hq": [1330, 250], "barracks": [1290, 350], "workers": [[1360, 300], [1390, 310]], "soldiers": [[1230, 220], [1245, 255]], "deposits": [203, 204], "tower_spots": [[1216, 180], [1216, 244], [1184, 308]]},
+      {"hq": [1330, 690], "barracks": [1290, 790], "workers": [[1360, 740], [1390, 750]], "soldiers": [[1230, 650], [1245, 685]], "deposits": [205, 206], "tower_spots": [[1216, 620], [1216, 684], [1184, 748]]}
+    ],
+    "deposit_overrides": {"203": [1420, 220], "204": [1380, 420]},
+    "deposits_extra": [
+      {"id": 205, "kind": "industry", "name": "东南矿脉", "pos": [1420, 580], "amount": 3000},
+      {"id": 206, "kind": "food", "name": "东南农田", "pos": [1380, 790], "amount": 3000}
+    ]
+  },
+  "four_nation": {
+    "home_areas": [[120, 520, 380, 330], [1150, 120, 330, 300], [1150, 560, 330, 300], [120, 120, 380, 330]],
+    "starts": [
+      {"hq": [300, 690], "workers": [[250, 780], [280, 795], [315, 785]], "soldiers": [[410, 630], [430, 655]], "deposits": [201, 202]},
+      {"hq": [1330, 250], "barracks": [1290, 350], "workers": [[1360, 300], [1390, 310]], "soldiers": [[1230, 220], [1245, 255]], "deposits": [203, 204], "tower_spots": [[1216, 180], [1216, 244], [1184, 308]]},
+      {"hq": [1330, 690], "barracks": [1290, 790], "workers": [[1360, 740], [1390, 750]], "soldiers": [[1230, 650], [1245, 685]], "deposits": [205, 206], "tower_spots": [[1216, 620], [1216, 684], [1184, 748]]},
+      {"hq": [300, 250], "barracks": [340, 350], "workers": [[250, 190], [280, 180]], "soldiers": [[390, 220], [405, 255]], "deposits": [207, 208], "tower_spots": [[416, 180], [416, 244], [448, 320]]}
+    ],
+    "deposit_overrides": {
+      "201": [210, 800],
+      "203": [1420, 220],
+      "204": [1380, 420]
+    },
+    "deposits_extra": [
+      {"id": 205, "kind": "industry", "name": "东南矿脉", "pos": [1420, 580], "amount": 3000},
+      {"id": 206, "kind": "food", "name": "东南农田", "pos": [1380, 790], "amount": 3000},
+      {"id": 207, "kind": "industry", "name": "西北矿脉", "pos": [200, 190], "amount": 3000},
+      {"id": 208, "kind": "food", "name": "西北农田", "pos": [440, 360], "amount": 3000}
+    ]
+  },
+  "victory": {
+    "threshold": 100,
+    "hold_seconds": 60,
+    "warning": 80,
+    "financial": {
+      "per_district": 2,
+      "per_market": 2,
+      "money_divisor": 500,
+      "money_cap": 4,
+      "capture_gain": 10,
+      "capture_loss": 10,
+      "market_destroyed_loss": 6
+    },
+    "military": {
+      "kill_soldier": 2,
+      "kill_worker": 1,
+      "destroy_building": 6,
+      "capture_gain": 8,
+      "decay": 1
+    }
+  },
+  "ai_research_order": [
+    "steel_weapons",
+    "field_drills",
+    "logistics",
+    "masonry",
+    "market_network",
+    "watchtower",
+    "cartography",
+    "agronomy",
+    "finance_network",
+    "legion_drills",
+    "bulwark",
+    "prestige"
+  ]
+}
