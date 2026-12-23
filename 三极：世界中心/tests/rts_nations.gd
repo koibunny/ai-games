@@ -13,6 +13,7 @@ func _run():
 	sim = Simulation.new()
 	root.add_child(sim)
 	sim.set_process(false)
+	sim.ai_personality_locked = "balanced"
 	_test_assignment()
 	_test_income_traits()
 	_test_gather_and_build_traits()

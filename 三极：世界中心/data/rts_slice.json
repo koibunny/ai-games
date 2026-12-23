@@ -1,14 +1,16 @@
 {
-  "version": 1,
+  "version": 2,
   "map_size": [
-    1600,
-    960
+    2400,
+    1440
   ],
   "cell_size": 16,
+  "agriculture": {"clear_seconds": 20, "sow_seconds": 6, "grow_seconds": 12, "harvest_yield": 120, "ai_start": 180},
   "starting_resources": {
     "money": 650,
     "industry": 170,
-    "food": 150
+    "food": 150,
+    "wood": 160
   },
   "population_cap": 24,
   "income_interval": 10,
@@ -24,7 +26,8 @@
       "starting_resources": {
         "money": 1000,
         "industry": 350,
-        "food": 300
+        "food": 300,
+        "wood": 320
       }
     },
     "relaxed": {
@@ -38,6 +41,18 @@
     "standard": {
       "name": "标准对战",
       "ai_enabled": true
+    },
+    "challenge": {
+      "name": "挑战模式",
+      "ai_enabled": true
+    },
+    "hard": {
+      "name": "困难对战",
+      "ai_enabled": true,
+      "ai_first_attack": 90,
+      "ai_attack_interval": 36,
+      "ai_train_interval": 14,
+      "ai_reserve": 60
     }
   },
   "fog": {
@@ -50,6 +65,7 @@
       "hq": 330,
       "barracks": 240,
       "market": 180,
+      "warehouse": 200,
       "tower": 300,
       "mercenary": 250,
       "guard": 240,
@@ -268,7 +284,8 @@
       "radius": 36,
       "cost": {
         "money": 140,
-        "industry": 80
+        "industry": 80,
+        "wood": 70
       },
       "duration": 12
     },
@@ -278,10 +295,18 @@
       "radius": 32,
       "cost": {
         "money": 200,
-        "industry": 60
+        "industry": 60,
+        "wood": 60
       },
       "duration": 10,
       "rent_bonus": 25
+    },
+    "warehouse": {
+      "name": "资源仓库",
+      "hp": 420,
+      "radius": 30,
+      "cost": {"money": 80, "wood": 60},
+      "duration": 12
     },
     "tower": {
       "name": "哨塔",
@@ -289,7 +314,8 @@
       "radius": 26,
       "cost": {
         "money": 140,
-        "industry": 90
+        "industry": 90,
+        "wood": 50
       },
       "duration": 18,
       "damage": 18,
@@ -350,6 +376,83 @@
       "rent": 60,
       "food": 0
     }
+  ],
+  "frontier_plots": [
+    {
+      "id": 0,
+      "name": "西部林地",
+      "rect": [
+        40,
+        70,
+        340,
+        170
+      ],
+      "terrain": "forest"
+    },
+    {
+      "id": 1,
+      "name": "南方荒地",
+      "rect": [
+        80,
+        800,
+        440,
+        260
+      ],
+      "terrain": "wild"
+    },
+    {
+      "id": 2,
+      "name": "河东草原",
+      "rect": [
+        930,
+        820,
+        330,
+        230
+      ],
+      "terrain": "wild"
+    },
+    {
+      "id": 3,
+      "name": "北方林缘",
+      "rect": [
+        910,
+        40,
+        230,
+        160
+      ],
+      "terrain": "forest"
+    },
+    {
+      "id": 4,
+      "name": "东部荒原",
+      "rect": [
+        1580,
+        820,
+        340,
+        250
+      ],
+      "terrain": "wild"
+    },
+    {
+      "id": 5,
+      "name": "东北林地",
+      "rect": [1510, 160, 320, 200],
+      "terrain": "forest"
+    },
+    {
+      "id": 6,
+      "name": "东南林地",
+      "rect": [1510, 530, 320, 210],
+      "terrain": "forest"
+    },
+    {"id": 7, "name": "西岸林带", "rect": [32, 280, 80, 400], "terrain": "forest"},
+    {"id": 8, "name": "南岸密林", "rect": [540, 780, 208, 280], "terrain": "forest"},
+    {"id": 9, "name": "北岸密林", "rect": [400, 32, 336, 160], "terrain": "forest"},
+    {"id": 10, "name": "西南林海", "rect": [80, 1110, 520, 240], "terrain": "forest"},
+    {"id": 11, "name": "东南林海", "rect": [960, 1110, 440, 240], "terrain": "forest"},
+    {"id": 12, "name": "东境北林", "rect": [1980, 80, 320, 256], "terrain": "forest"},
+    {"id": 13, "name": "东境中林", "rect": [1980, 480, 320, 240], "terrain": "forest"},
+    {"id": 14, "name": "东境南林", "rect": [1980, 1080, 320, 256], "terrain": "forest"}
   ],
   "base_income": 12,
   "nations": {
@@ -597,6 +700,41 @@
       {"id": 207, "kind": "industry", "name": "西北矿脉", "pos": [200, 190], "amount": 3000},
       {"id": 208, "kind": "food", "name": "西北农田", "pos": [440, 360], "amount": 3000}
     ]
+  },
+  "events": {
+    "interval_min": 45,
+    "interval_max": 60,
+    "preview_seconds": 10,
+    "pool": [
+      {"id": "harvest", "stage": 0, "weight": 3, "name": "丰收", "preview": "各地农田即将迎来丰收。", "text": "双方获得 35 粮食。", "amount": 35},
+      {"id": "aid", "stage": 0, "weight": 2, "name": "技术援助", "preview": "工匠行会即将抵达。", "text": "双方获得 30 工业。", "amount": 30},
+      {"id": "caravan", "stage": 0, "weight": 2, "name": "商队路过", "preview": "商队正在靠近渡口。", "text": "双方获得 40 资金。", "amount": 40},
+      {"id": "boom", "stage": 1, "weight": 2, "name": "贸易繁荣", "preview": "商路即将繁荣 30 秒。", "text": "未来 30 秒地产租金提高 50%。", "duration": 30},
+      {"id": "rich_vein", "stage": 1, "weight": 2, "name": "矿脉显露", "preview": "勘探队发现一处富矿，先到先得。", "text": "一处富矿显露（800 工业储量），先到先得。", "amount": 800, "kind": "industry", "vein_name": "富矿", "spots": [[700, 480], [960, 480], [680, 700]]},
+      {"id": "mercenary", "stage": 1, "weight": 2, "name": "雇佣兵集市", "preview": "雇佣兵即将开市，训练加速。", "text": "未来 30 秒训练耗时减半。", "duration": 30},
+      {"id": "grain_price", "stage": 1, "weight": 1, "name": "粮价波动", "preview": "粮价即将下跌 30 秒。", "text": "未来 30 秒地产粮食收益减半。", "duration": 30},
+      {"id": "build_boom", "stage": 1, "weight": 1, "name": "建设热潮", "preview": "建材降价，施工即将加速。", "text": "未来 30 秒施工速度提高 50%。", "duration": 30},
+      {"id": "plague", "stage": 2, "weight": 1, "name": "瘟疫", "preview": "瘟疫即将蔓延，训练将停滞。", "text": "未来 20 秒所有训练暂停。", "duration": 20},
+      {"id": "war_fever", "stage": 2, "weight": 2, "name": "战争狂热", "preview": "战争狂热即将席卷大陆。", "text": "未来 30 秒军事霸权获取提高 50%。", "duration": 30},
+      {"id": "gold_fever", "stage": 2, "weight": 2, "name": "淘金热", "preview": "淘金热即将兴起。", "text": "未来 30 秒金融霸权获取提高 50%。", "duration": 30},
+      {"id": "bandit", "stage": 2, "weight": 1, "name": "蛮族勒索", "preview": "蛮族即将勒索各方金库。", "text": "各方失去 40 资金（不足则以粮食抵扣）。", "amount": 40}
+    ]
+  },
+  "challenges": {
+    "rich": {"name": "资源丰富", "description": "双方初始资源 +50%。", "starting_mult": 1.5},
+    "poor": {"name": "资源贫瘠", "description": "双方初始资源 -40%。", "starting_mult": 0.6},
+    "bandits": {"name": "蛮族四起", "description": "随机事件间隔缩短 30%。", "event_mult": 0.7},
+    "race": {"name": "双中心竞速", "description": "霸权维持只需 30 秒。", "hold_seconds": 30},
+    "blitz": {"name": "闪电攻势", "description": "敌方首次出征提前到 60 秒，出征间隔 ×0.8。", "ai_first_attack": 60, "ai_attack_mult": 0.8},
+    "repair": {"name": "快速维修", "description": "维修恢复效率翻倍。", "repair_mult": 2.0}
+  },
+  "trade": {
+    "sell_food": {"name": "卖出粮食", "give": {"food": 50}, "get": {"money": 30}},
+    "sell_industry": {"name": "卖出工业", "give": {"industry": 50}, "get": {"money": 40}},
+    "sell_wood": {"name": "卖出木材", "give": {"wood": 50}, "get": {"money": 24}},
+    "buy_food": {"name": "买入粮食", "give": {"money": 50}, "get": {"food": 40}},
+    "buy_industry": {"name": "买入工业", "give": {"money": 50}, "get": {"industry": 30}},
+    "buy_wood": {"name": "买入木材", "give": {"money": 50}, "get": {"wood": 35}}
   },
   "victory": {
     "threshold": 100,

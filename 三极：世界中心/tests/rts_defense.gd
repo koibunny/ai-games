@@ -13,6 +13,7 @@ func _run():
 	sim = Simulation.new()
 	root.add_child(sim)
 	sim.set_process(false)
+	sim.ai_personality_locked = "balanced"
 	_test_construction_and_fire()
 	_test_tower_save_and_fog()
 	_test_repairs()
@@ -36,7 +37,7 @@ func _fresh():
 	sim.new_game()
 	sim.ai_clock = -10000
 	sim.ai_economy_clock = -10000
-	sim.next_attack = INF
+	sim.set_next_attack(INF)
 	sim.event_clock = -10000
 
 
@@ -176,7 +177,7 @@ func _test_repairs():
 
 func _test_ai():
 	sim.new_game()
-	sim.next_attack = INF
+	sim.set_next_attack(INF)
 	_advance(300)
 	var towers = sim.entities.filter(func(e): return e["team"] == 1 and e["kind"] == "tower")
 	_check(towers.size() == 1 and towers[0]["complete"], "AI failed to pay and construct one tower")
@@ -205,5 +206,5 @@ func _test_opening():
 	print("Opening comparison: no defense %.1fs; constructed tower %.1fs (%s)" % [unguarded, defended, sim.result if sim.result != "" else "HQ survived"])
 	_check(defended > unguarded + 10, "real early tower failed to buy meaningful defense time")
 	_fresh()
-	sim.next_attack = 77
+	sim.set_next_attack(77)
 	_check(sim.save_game() and sim.load_game() and sim.next_attack == 77, "opening change overwrote existing save attack schedule")

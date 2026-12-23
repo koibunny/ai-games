@@ -130,7 +130,7 @@ def main():
             value = unit.get(key)
             if type(value) not in (int, float) or not math.isfinite(value) or value <= 0:
                 errors.append(f"{kind} {key} must be positive")
-        if unit.get("required_tier", 1) not in [1, 2]:
+        if unit.get("required_tier", 1) not in [1, 2, 3]:
             errors.append(f"{kind} has invalid required_tier")
         multiplier = unit.get("building_bonus", 1)
         if type(multiplier) not in (int, float) or not math.isfinite(multiplier) or multiplier <= 0:
@@ -149,6 +149,15 @@ def main():
             if target not in units or type(multiplier) not in (int, float) or not math.isfinite(multiplier) or multiplier <= 0:
                 errors.append(f"{kind} bonus references invalid target or multiplier")
 
+    warehouse = rts.get("buildings", {}).get("warehouse", {})
+    for key in ("hp", "radius", "duration"):
+        if not isinstance(warehouse.get(key), (int, float)) or warehouse[key] <= 0:
+            errors.append(f"warehouse {key} must be positive")
+    for key in ("money", "wood"):
+        if warehouse.get("cost", {}).get(key, 0) <= 0:
+            errors.append(f"warehouse needs a positive {key} cost")
+    if vision.get("warehouse", 0) <= 0:
+        errors.append("warehouse must provide vision")
     tower = rts.get("buildings", {}).get("tower", {})
     for key in ["hp", "radius", "duration", "damage", "range", "cooldown"]:
         value = tower.get(key)
@@ -207,13 +216,13 @@ def main():
             if type(tvalue) not in (int, float) or not math.isfinite(tvalue) or tvalue <= 0 or tvalue >= 2:
                 errors.append(f"nation {key} trait {tkey} must be in (0, 2)")
 
-    allowed_effects = ["carry_multiplier", "rent_multiplier", "damage_multiplier", "train_speed", "build_speed", "tower_range_flat", "sight_multiplier", "harvest_speed"]
+    allowed_effects = ["carry_multiplier", "rent_multiplier", "damage_multiplier", "train_speed", "build_speed", "tower_range_flat", "sight_multiplier", "harvest_speed", "tower_damage", "victory_gain"]
     for tid, tech in rts.get("techs", {}).items():
         if not tech.get("name") or not tech.get("branch") or not tech.get("description"):
             errors.append(f"tech {tid} requires name, branch and description")
         if type(tech.get("duration")) not in (int, float) or tech.get("duration", 0) <= 0:
             errors.append(f"tech {tid} duration must be positive")
-        if tech.get("required_tier", 1) not in [1, 2]:
+        if tech.get("required_tier", 1) not in [1, 2, 3]:
             errors.append(f"tech {tid} has invalid required_tier")
         for key in ["money", "industry", "food"]:
             value = tech.get("cost", {}).get(key)
@@ -228,6 +237,28 @@ def main():
             errors.append(f"ai_research_order references unknown tech {tid}")
     if len(order) != len(set(order)):
         errors.append("ai_research_order has duplicates")
+
+    width, height = rts.get("map_size", [0, 0])
+    if width < 2000 or height < 1200:
+        errors.append("RTS frontier map must support the expanded play area")
+    for key in ["clear_seconds", "sow_seconds", "grow_seconds", "harvest_yield", "ai_start"]:
+        value = rts.get("agriculture", {}).get(key, 0)
+        if type(value) not in (int, float) or not math.isfinite(value) or value <= 0:
+            errors.append(f"agriculture {key} must be positive")
+    plots = rts.get("frontier_plots", [])
+    if len({p["id"] for p in plots}) != len(plots):
+        errors.append("frontier plot ids must be unique")
+    for p in plots:
+        x, y, w, h = p["rect"]
+        if min(x, y) < 0 or min(w, h) <= 0 or x + w > width or y + h > height:
+            errors.append(f"frontier plot {p['id']} lies outside the map")
+    for resource in ["food", "industry", "wood"]:
+        buy = rts.get("trade", {}).get("buy_" + resource, {})
+        sell = rts.get("trade", {}).get("sell_" + resource, {})
+        if not buy or not sell:
+            errors.append(f"{resource} needs both buy and sell offers")
+        elif buy["give"]["money"] / buy["get"][resource] <= sell["get"]["money"] / sell["give"][resource]:
+            errors.append(f"{resource} offers allow instant arbitrage")
 
     if errors:
         print("Data validation failed:")

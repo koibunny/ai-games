@@ -1,5 +1,5 @@
 param(
-  [ValidateSet("smoke_m0", "smoke_m1", "ui_m1", "guide", "rts_smoke", "rts_ui", "rts_commands", "rts_traffic", "rts_economy", "rts_ai", "rts_roster", "rts_fog", "rts_defense", "rts_siege", "rts_practice", "rts_nations", "rts_tech", "rts_victory", "rts_three", "rts_four", "rts_ages", "rts_audio")]
+  [ValidateSet("smoke_m0", "smoke_m1", "ui_m1", "guide", "rts_smoke", "rts_ui", "rts_commands", "rts_traffic", "rts_economy", "rts_ai", "rts_roster", "rts_fog", "rts_defense", "rts_siege", "rts_practice", "rts_nations", "rts_tech", "rts_victory", "rts_three", "rts_four", "rts_results", "rts_feedback", "rts_events", "rts_nearmiss", "rts_personality", "rts_challenge", "rts_unlock", "rts_trade", "rts_ages", "rts_audio", "rts_frontier", "rts_agriculture", "rts_ai_agriculture", "rts_logistics", "rts_freebuild", "rts_worker_tasks", "rts_forestry", "rts_highlands", "rts_highlands_ui", "rts_logging", "rts_conquest", "rts_visuals")]
   [string]$Suite = "smoke_m0",
   [switch]$Render
 )

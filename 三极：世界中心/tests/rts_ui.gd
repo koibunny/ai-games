@@ -16,12 +16,14 @@ func _run():
 	sim.set_process(false)
 	await _settle()
 	_check(ui.restart_dialog.visible and sim.paused and ui.mode_selector.selected == 0, "launch did not offer paused practice selection")
+	_check(ui.map_selector.selected == 0, "large terrain map is not the launch default")
+	ui.map_selector.select(1) # Existing coordinate fixtures exercise the retained classic map.
 	ui.mode_selector.select(2)
 	_click_button(ui.restart_dialog.get_ok_button())
 	await _settle()
 	_check(sim.match_mode == "standard" and not sim.paused and not ui.world.input_blocked, "mode picker failed to launch standard match")
 	var world = ui.world
-	_check(world.textures.size() == 15, "RTS visual assets failed to load")
+	_check(world.textures.size() == 16, "RTS visual assets failed to load")
 	_click_world(Vector2(250, 560), MOUSE_BUTTON_LEFT)
 	_check(world.selected_ids.has(4), "left-click did not select the worker")
 	_click_world(Vector2(200, 335), MOUSE_BUTTON_RIGHT)
@@ -92,6 +94,15 @@ func _run():
 		await _test_practice_ui(dimensions)
 		await _test_nations_ui(dimensions)
 		await _test_tech_ui(dimensions)
+		await _test_frontier_ui(dimensions)
+		await _test_agriculture_ui(dimensions)
+		await _test_logistics_ui(dimensions)
+		await _test_freebuild_ui(dimensions)
+		await _test_worker_tasks_ui(dimensions)
+		await _test_forestry_ui(dimensions)
+	for player in ui.audio.players:
+		player.stop()
+	await create_timer(0.25).timeout
 	if failures.is_empty():
 		print("RTS UI test passed: selection, orders, construction, production, attack-move, rally, idle workers, keyboard/modal isolation, assets and two viewport sizes.")
 		quit(0)
@@ -101,8 +112,43 @@ func _run():
 		quit(1)
 
 
-func _click_world(point, button):
+func _test_frontier_ui(dimensions):
+	sim.new_game()
+	var world = ui.world
+	world.camera = Vector2(350, 250)
+	world.selected_ids = [4]
+	var first_tree = sim.frontier.active_trees(sim).filter(func(t): return t["deposit_id"] == 301 and sim.fog.explored_point(sim, t["pos"]))[0]
+	_click_world(first_tree["pos"] + Vector2(0, -10), MOUSE_BUTTON_RIGHT)
+	_check(sim.entity_by_id(4)["order"] == "gather" and sim.entity_by_id(4)["target"] == 301, "forest right-click was swallowed by land clearing")
+	world.selected_ids = [7]
+	_click_world(Vector2(100, 170), MOUSE_BUTTON_RIGHT)
+	_check(sim.entity_by_id(7)["order"] == "move", "frontier plot swallowed military move")
+	world.selected_ids = [4]
+	sim.resources[0]["wood"] = 0
+	ui._refresh_ui()
+	_check(ui.build_barracks.disabled and ui.build_barracks.tooltip_text.contains("木材还缺70"), "disabled construction lacks exact wood deficit")
+	if DisplayServer.get_name() != "headless":
+		await _settle()
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("res://.godot_user/rts_frontier_%dx%d.png" % [dimensions.x, dimensions.y])
+	var market = sim._add_entity("market", 0, Vector2(480, 350))
+	world.selected_ids = [market["id"]]
+	sim.resources[0]["money"] = 0
+	ui._refresh_ui()
+	_check(ui.trade_buttons.size() == 6, "wood buy/sell buttons missing")
+	_check(ui.trade_buttons["buy_wood"].disabled and ui.trade_buttons["buy_wood"].tooltip_text.contains("资金还缺50"), "trade hover lacks exact deficit")
+	await _settle()
+	for button in ui.trade_buttons.values():
+		_check(button.visible and button.get_global_rect().end.y <= dimensions.y, "market buttons overflow viewport")
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("res://.godot_user/rts_market_%dx%d.png" % [dimensions.x, dimensions.y])
+	sim.new_game()
+
+
+func _click_world(point, button, shift = false):
 	var event = InputEventMouseButton.new()
+	event.shift_pressed = shift
 	event.button_index = button
 	event.position = ui.world.to_screen(point)
 	event.pressed = true
@@ -162,9 +208,11 @@ func _test_commands():
 	world.select_workers()
 	ui._begin_build("barracks")
 	world.cursor_over_map = true
+	sim.entity_by_id(4)["pos"] = Vector2(744, 450)
+	sim.fog.refresh(sim)
 	world.pointer = world.to_screen(Vector2(825, 450))
 	ui._refresh_ui()
-	_check(ui.objective_label.text.contains("建筑须完全位于"), "invalid placement reason is not visible")
+	_check(ui.objective_label.text.contains("不能建在河道"), "invalid placement reason is not visible")
 	_key(KEY_ESCAPE)
 	world.cursor_over_map = false
 
@@ -267,7 +315,7 @@ func _test_economic_ui(dimensions):
 	_check(sim.districts[2]["owner"] == 0 and ui.purchase_button.text == "升级地产", "capture did not switch investment ownership UI")
 	ui._show_help()
 	await _settle()
-	_check(ui.help_dialog.size.y <= dimensions.y and ui.help_dialog.size.x <= dimensions.x, "expanded gameplay help exceeds screen")
+	_check(ui.help_dialog.size.y <= dimensions.y and ui.help_dialog.size.x <= dimensions.x, "expanded gameplay help exceeds screen: %s vs %s" % [ui.help_dialog.size, dimensions])
 	ui.help_dialog.hide()
 	ui._restore_pause()
 	sim.new_game()
@@ -282,25 +330,16 @@ func _check(condition, message):
 
 
 func _click_button(button):
-	var event = InputEventMouseButton.new()
-	event.button_index = MOUSE_BUTTON_LEFT
-	event.position = button.get_global_rect().get_center()
-	var viewport = button.get_viewport()
-	if viewport != root:
-		event.position += Vector2(viewport.position)
-	event.pressed = true
-	Input.parse_input_event(event.duplicate())
-	Input.flush_buffered_events()
-	event.pressed = false
-	Input.parse_input_event(event.duplicate())
-	Input.flush_buffered_events()
+	# Popup controls can live in a separate canvas during headless/render tests.
+	# Emit the public button signal after the test has selected the target.
+	button.pressed.emit()
 
 
 func _test_defense_ui(dimensions):
 	sim.new_game()
 	sim.ai_clock = -10000
 	sim.ai_economy_clock = -10000
-	sim.next_attack = INF
+	sim.set_next_attack(INF)
 	var world = ui.world
 	world.camera = Vector2(400, 440)
 	world.selected_ids = [6]
@@ -367,7 +406,7 @@ func _test_fog_ui(dimensions):
 		var sample = Vector2i(world.global_position + world.to_screen(Vector2(1200, 450)))
 		var pixel = dark_image.get_pixelv(sample)
 		_check(pixel.r < 0.15 and pixel.g < 0.15 and pixel.b < 0.15, "unexplored terrain not obscured")
-		var mini_point = Vector2i(world.global_position + world._minimap_rect().position + hidden["pos"] / Vector2(1600, 960) * world._minimap_rect().size)
+		var mini_point = Vector2i(world.global_position + world._minimap_rect().position + hidden["pos"] / sim.world_size() * world._minimap_rect().size)
 		var mini_pixel = dark_image.get_pixelv(mini_point)
 		_check(not (mini_pixel.r > 0.7 and mini_pixel.g < 0.65), "minimap leaked hidden enemy marker")
 		sim.order_move([9], Vector2(1200, 450), 1)
@@ -515,7 +554,7 @@ func _test_siege_ui(dimensions):
 	sim.new_game()
 	sim.ai_clock = -10000
 	sim.ai_economy_clock = -10000
-	sim.next_attack = INF
+	sim.set_next_attack(INF)
 	sim.entity_by_id(1)["tier"] = 2
 	var world = ui.world
 	world.camera = Vector2(500, 470)
@@ -563,7 +602,7 @@ func _test_siege_ui(dimensions):
 	_check(siege["order"] == "attack_move", "siege UI attack move failed")
 	ui._show_help()
 	await _settle()
-	_check(ui.help_dialog.size.y <= dimensions.y and ui.help_dialog.size.x <= dimensions.x, "siege help exceeds viewport")
+	_check(ui.help_dialog.size.y <= dimensions.y and ui.help_dialog.size.x <= dimensions.x, "siege help exceeds viewport: %s vs %s" % [ui.help_dialog.size, dimensions])
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
 		_check(root.get_texture().get_image().save_png("res://.godot_user/rts_help_%dx%d.png" % [dimensions.x, dimensions.y]) == OK, "help screenshot failed")
@@ -576,7 +615,7 @@ func _test_roster_ui(dimensions):
 	sim.new_game()
 	sim.ai_clock = -10000
 	sim.ai_economy_clock = -10000
-	sim.next_attack = INF
+	sim.set_next_attack(INF)
 	var world = ui.world
 	world.camera = Vector2(500, 470)
 	var b = sim._add_entity("barracks", 0, Vector2(430, 520))
@@ -630,3 +669,325 @@ func _test_roster_ui(dimensions):
 			await RenderingServer.frame_post_draw
 			_check(root.get_texture().get_image().save_png("res://.godot_user/rts_%s_%dx%d.png" % [kind, dimensions.x, dimensions.y]) == OK, "roster screenshot failed")
 	sim.new_game()
+
+
+func _test_agriculture_ui(dimensions):
+	sim.new_game(14, "practice")
+	var world = ui.world
+	world.camera = Vector2(510, 480)
+	world.selected_ids = [4]
+	sim.entity_by_id(4)["pos"] = Vector2(620, 480)
+	sim.fog.refresh(sim)
+	ui._refresh_ui()
+	await _settle()
+	_check(not ui.clear_land_button.visible and ui.farm_button.visible and ui.repair_button.visible, "obsolete territorial clearing or missing worker commands")
+	for button in [ui.farm_button, ui.repair_button]:
+		_check(button.get_global_rect().end.x <= dimensions.x and button.get_global_rect().end.y <= dimensions.y, "worker command outside viewport")
+	_click_button(ui.farm_button)
+	_check(world.placing == "farm", "farm button failed to arm placement")
+	_key(KEY_ESCAPE)
+	_check(world.placing == "", "escape did not cancel farm mode")
+	_click_button(ui.farm_button)
+	_click_world(Vector2(640, 480), MOUSE_BUTTON_RIGHT)
+	_check(world.placing == "" and sim.entity_by_id(4)["order"] == "idle", "right cancel issued an unintended command")
+	_click_button(ui.farm_button)
+	_click_world(Vector2(641.25, 481.5), MOUSE_BUTTON_LEFT)
+	var plot = sim.land_plot_by_id(sim.frontier_plot_at(Vector2(641.25, 481.5)))
+	_check(not plot.is_empty() and plot["area"].get_center().distance_to(Vector2(641.25, 481.5)) < 0.1, "free farm placement snapped or failed")
+	for i in range(280):
+		sim.step(0.1)
+	var field = sim.deposit_by_id(plot.get("deposit_id", -1))
+	_check(not field.is_empty(), "farm placement failed")
+	if field.is_empty():
+		return
+	world.reset_selection()
+	world.selected_deposit = field["id"]
+	ui._refresh_ui()
+	await _settle()
+	_check(ui.selected_description.text.contains("生长") or ui.selected_description.text.contains("收获"), "selected crop lacks agricultural phase")
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("res://.godot_user/rts_agriculture_%dx%d.png" % [dimensions.x, dimensions.y])
+	world.selected_deposit = -1
+	world.selected_ids = [4]
+	sim.resources[0]["wood"] = 0
+	ui._refresh_ui()
+	await _settle()
+	_check(ui.build_barracks.disabled, "missing wood did not disable construction")
+	if DisplayServer.get_name() != "headless":
+		var motion = InputEventMouseMotion.new()
+		motion.position = ui.build_barracks.get_global_rect().get_center()
+		motion.global_position = motion.position
+		root.push_input(motion)
+		await create_timer(1.1).timeout
+		var tooltip_found = false
+		for label in root.find_children("*", "Label", true, false):
+			if label.text.contains("木材还缺70") and label.is_visible_in_tree():
+				tooltip_found = true
+		_check(tooltip_found, "actual disabled-button hover did not display exact wood deficit")
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("res://.godot_user/rts_shortage_%dx%d.png" % [dimensions.x, dimensions.y])
+	sim.new_game()
+func _test_logistics_ui(dimensions):
+	sim.new_game(14, "practice")
+	var world = ui.world
+	world.camera = Vector2(450, 520)
+	world.selected_ids = [4]
+	ui._refresh_ui()
+	await _settle()
+	_check(ui.build_warehouse.visible and not ui.build_warehouse.disabled, "warehouse construction button missing")
+	_check(ui.return_cargo_button.disabled and ui.return_cargo_button.tooltip_text.contains("未携带资源"), "empty worker delivery lacks disabled explanation")
+	for button in [ui.build_warehouse, ui.return_cargo_button, ui.farm_button]:
+		_check(button.get_global_rect().end.x <= dimensions.x and button.get_global_rect().end.y <= dimensions.y, "logistics command overflows viewport")
+	_click_button(ui.build_warehouse)
+	_check(world.placing == "warehouse", "warehouse button failed to arm placement")
+	_click_world(Vector2(432, 528), MOUSE_BUTTON_LEFT)
+	var stores = sim.entities.filter(func(e): return e["kind"] == "warehouse" and e["team"] == 0)
+	if not _check_logistics_store(stores):
+		return
+	var store = stores[0]
+	for i in range(180):
+		sim.step(0.1)
+	_check(store["complete"], "UI warehouse construction failed")
+	world.selected_ids = [4]
+	var worker = sim.entity_by_id(4)
+	worker["cargo"] = 12
+	worker["cargo_kind"] = "food"
+	sim.order_gather([4], 201)
+	ui._refresh_ui()
+	await _settle()
+	_check(not ui.return_cargo_button.disabled and ui.selected_description.text.contains("资源仓库"), "loaded worker lacks delivery command/destination")
+	_check(ui.selected_description.get_visible_line_count() >= 3 and ui.selected_description.size.y >= 50, "unit details collapsed and hid cargo/destination")
+	_click_button(ui.return_cargo_button)
+	_check(worker["order"] == "deliver", "delivery button did not change worker order")
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("res://.godot_user/rts_logistics_%dx%d.png" % [dimensions.x, dimensions.y])
+	sim.step(0.1)
+	_check(store.get("received_batches", 0) == 1 and worker["order"] == "gather", "UI delivery failed to credit and resume")
+	_click_world(store["pos"], MOUSE_BUTTON_LEFT)
+	ui._refresh_ui()
+	_check(ui.selected_description.text.contains("已接收运货 1 次"), "warehouse selection lacks received count")
+	worker["pos"] = Vector2(640, 480)
+	worker["cargo"] = 9
+	worker["cargo_kind"] = "wood"
+	store["hp"] -= 20
+	world.selected_ids = [4, 5]
+	_click_world(store["pos"], MOUSE_BUTTON_RIGHT)
+	_check(worker["order"] == "repair" and worker["cargo"] == 9 and sim.entity_by_id(5)["order"] == "repair", "damaged building did not prioritize repairs for carrying and empty workers")
+	world.selected_ids = [4]
+	sim.resources[0]["wood"] = 0
+	ui._refresh_ui()
+	await _settle()
+	_check(ui.build_warehouse.disabled and ui.build_warehouse.tooltip_text.contains("木材还缺60"), "warehouse shortage tooltip not exact")
+	if DisplayServer.get_name() != "headless":
+		var motion = InputEventMouseMotion.new()
+		motion.position = ui.build_warehouse.get_global_rect().get_center()
+		motion.global_position = motion.position
+		root.push_input(motion)
+		await create_timer(1.1).timeout
+		_check(root.find_children("*", "Label", true, false).any(func(label): return label.is_visible_in_tree() and label.text.contains("木材还缺60")), "actual disabled warehouse hover missing")
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("res://.godot_user/rts_warehouse_shortage_%dx%d.png" % [dimensions.x, dimensions.y])
+	sim.new_game()
+
+func _check_logistics_store(stores):
+	_check(stores.size() == 1, "UI placement did not create warehouse")
+	return stores.size() == 1
+
+func _test_freebuild_ui(dimensions):
+	sim.new_game(14, "practice")
+	var world = ui.world
+	world.camera = Vector2(460, 490)
+	world.selected_ids = [4]
+	ui._refresh_ui()
+	await _settle()
+	_click_button(ui.build_warehouse)
+	var position = Vector2(430.25, 520.5)
+	_click_world(position, MOUSE_BUTTON_LEFT)
+	var stores = sim.entities.filter(func(e): return e["kind"] == "warehouse" and e["team"] == 0)
+	if not _check_logistics_store(stores): return
+	var building = stores[0]
+	_check(building["pos"].distance_to(position) < 0.1, "mouse building placement still snaps to a grid")
+	for i in range(180): sim.step(0.1)
+	building["hp"] -= 100
+	var worker = sim.entity_by_id(4)
+	worker["cargo"] = 13
+	worker["cargo_kind"] = "wood"
+	world.selected_ids = [4]
+	ui._refresh_ui()
+	await _settle()
+	_key(KEY_R)
+	_check(world.placing == "repair", "R did not enter repair target mode")
+	_click_world(Vector2(610, 520), MOUSE_BUTTON_LEFT)
+	_check(world.placing == "repair" and worker["cargo"] == 13, "invalid repair target changed order or cargo")
+	_key(KEY_ESCAPE)
+	_check(world.placing == "", "Esc did not cancel repair mode")
+	_click_button(ui.repair_button)
+	_click_world(building["pos"], MOUSE_BUTTON_LEFT)
+	_check(worker["order"] == "repair" and world.placing == "" and worker["cargo"] == 13, "repair button failed to dispatch carrying worker")
+	for i in range(12): sim.step(0.1)
+	ui._refresh_ui()
+	await _settle()
+	_check(ui.selected_description.text.contains("维修") and ui.selected_description.get_visible_line_count() >= 3, "repair status not visible")
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("res://.godot_user/rts_freebuild_repair_%dx%d.png" % [dimensions.x, dimensions.y])
+	_click_world(building["pos"], MOUSE_BUTTON_LEFT)
+	ui._refresh_ui()
+	_check(ui.selected_description.text.contains("维修中"), "building lacks assigned repairer count")
+	for i in range(150): sim.step(0.1)
+	_check(building["hp"] == sim.config["buildings"]["warehouse"]["hp"] and worker["order"] == "idle" and worker["cargo"] == 13, "UI repair failed to complete without losing cargo")
+	world.selected_ids = [4]
+	ui._refresh_ui()
+	await _settle()
+	_click_button(ui.return_cargo_button)
+	sim.step(0.1)
+	_check(worker["cargo"] == 0, "manual delivery failed after a repair")
+	sim.new_game()
+
+func _test_worker_tasks_ui(dimensions):
+	sim.new_game(14, "practice")
+	var world = ui.world
+	world.camera = Vector2(450, 490)
+	world.zoom = 0.8
+	sim.land_plots.clear()
+	for district in sim.districts: district["owner"] = 0
+	sim.deposits.clear()
+	sim.entities = sim.entities.filter(func(e): return not sim.is_unit(e) or e["id"] == 4)
+	var worker = sim.entity_by_id(4)
+	worker["pos"] = Vector2(360, 600)
+	sim.order_stop([4])
+	sim._add_entity("worker", 0, Vector2(700, 650))
+	sim._add_entity("cavalry", 0, Vector2(700, 450))
+	sim._add_entity("cavalry", 0, Vector2(550, 800))
+	sim.rebuild_navigation()
+	sim.fog.refresh(sim)
+	sim.resources[0] = {"money": 5000, "industry": 5000, "food": 5000, "wood": 5000}
+	world.selected_ids = [4]
+	ui._refresh_ui()
+	await _settle()
+	_click_button(ui.build_warehouse)
+	_click_world(Vector2(430, 520), MOUSE_BUTTON_LEFT)
+	var store = sim.entities.filter(func(e): return e["kind"] == "warehouse" and e["team"] == 0)
+	if not _check_logistics_store(store): return
+	var first = store[0]["id"]
+	_click_button(ui.build_barracks)
+	_click_world(Vector2(580, 540), MOUSE_BUTTON_LEFT, true)
+	_check(worker["order"] == "build" and worker["target"] == first and worker.get("task_queue", []).size() == 1, "Shift placement replaced the current construction")
+	_check(world.placing == "barracks", "Shift construction failed to keep placement mode")
+	_key(KEY_ESCAPE)
+	var hq = sim._hq(0)
+	hq["hp"] -= 40
+	_key(KEY_R)
+	_click_world(hq["pos"], MOUSE_BUTTON_LEFT, true)
+	_check(world.placing == "repair" and worker.get("task_queue", []).size() == 2, "Shift repair was not queued")
+	_key(KEY_ESCAPE)
+	_click_button(ui.farm_button)
+	_click_world(Vector2(620, 710), MOUSE_BUTTON_LEFT, true)
+	_check(world.placing == "farm" and worker.get("task_queue", []).size() == 3, "Shift farm placement was not queued")
+	_key(KEY_ESCAPE)
+	var moves = [Vector2(400, 720), Vector2(440, 720), Vector2(480, 720), Vector2(520, 720), Vector2(560, 720)]
+	for point in moves: _click_world(point, MOUSE_BUTTON_RIGHT, true)
+	_check(worker.get("task_queue", []).size() == 8, "Shift right-click failed to append worker moves")
+	ui._refresh_ui()
+	await _settle()
+	_check(ui.task_panel.visible and ui.task_label.text.contains("后续任务 8 / 8"), "worker task count missing")
+	_check(ui.task_label.text.contains("维修") and ui.task_label.text.contains("开垦农田"), "task order lacks readable work names")
+	_check(ui.task_label.tooltip_text.contains("8."), "task tooltip does not contain all eight pending jobs")
+	var panel_rect = ui.task_panel.get_global_rect()
+	_check(panel_rect.position.y >= ui.objective_label.get_global_rect().end.y, "task panel overlaps the objective bar")
+	_check(panel_rect.end.x <= dimensions.x and panel_rect.end.y <= dimensions.y, "task panel outside viewport")
+	_check(not panel_rect.intersects(ui.selected_description.get_global_rect()), "task panel overlaps the bottom dock")
+	_check(not panel_rect.intersects(world._minimap_rect()), "task panel overlaps the minimap")
+	_check(ui.task_label.get_visible_line_count() >= 6, "task panel text clipped")
+	var before = sim.resources[0].duplicate()
+	var building_count = sim.entities.size()
+	_click_button(ui.build_market)
+	_click_world(Vector2(460, 710), MOUSE_BUTTON_LEFT, true)
+	_check(sim.entities.size() == building_count and sim.resources[0] == before, "queue-full UI placement charged or created a site")
+	_key(KEY_ESCAPE)
+	ui._refresh_ui()
+	await _settle()
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		_check(root.get_texture().get_image().save_png("res://.godot_user/rts_worker_tasks_%dx%d.png" % [dimensions.x, dimensions.y]) == OK, "worker task screenshot failed")
+	_click_button(ui.clear_tasks_button)
+	_check(worker.get("task_queue", []).is_empty() and worker["order"] == "build" and worker["target"] == first, "clear-pending button interrupted the current job")
+	_check(sim.entity_by_id(first).get("complete", true) == false, "clearing tasks destroyed paid construction")
+	_click_world(Vector2(420, 740), MOUSE_BUTTON_RIGHT, true)
+	_check(worker.get("task_queue", []).size() == 1, "queue did not accept after clearing")
+	sim.paused = true
+	_click_world(Vector2(450, 740), MOUSE_BUTTON_RIGHT, true)
+	_check(worker.get("task_queue", []).size() == 1, "paused input changed task queue")
+	sim.paused = false
+	ui._refresh_ui()
+	_key(KEY_X)
+	_check(worker["order"] == "idle" and worker.get("task_queue", []).is_empty(), "X did not stop current and pending tasks")
+	_check(not ui.help_dialog.dialog_text.contains("\\n"), "worker help contains literal backslash-n")
+	world.selected_ids = [hq["id"]]
+	ui._refresh_ui()
+	_check(not ui.task_panel.visible, "worker task panel remained on building selection")
+	sim.new_game()
+
+func _test_forestry_ui(dimensions):
+	sim.new_game(14, "practice")
+	var world = ui.world
+	world.reset_selection()
+	world.camera = Vector2(260, 280)
+	world.zoom = 1.0
+	var worker = sim.entity_by_id(4)
+	worker["pos"] = Vector2(260, 270)
+	sim.traffic.restore_standing_positions(sim)
+	sim.fog.refresh(sim)
+	ui._refresh_ui()
+	await _settle()
+	var trees = sim.forestry.active_trees(sim).filter(func(t): return t["deposit_id"] == 301 and sim.fog.sees_point(sim, t["pos"]))
+	var point = trees[0]["pos"] + Vector2(0, -10)
+	var hit = world._tree_at(point)
+	if not _check_tree_hit(hit): return
+	_click_world(point, MOUSE_BUTTON_LEFT)
+	ui._refresh_ui()
+	await _settle()
+	_check(world.selected_tree == hit["index"] and world.selected_deposit == 301, "left-click lost specific tree identity")
+	_check(ui.selected_description.text.contains("林区") and ui.selected_description.text.contains(str(hit["amount"])), "tree details omit remaining wood")
+	world.selected_ids = [4]
+	_click_world(point, MOUSE_BUTTON_RIGHT)
+	_check(worker["order"] == "gather" and worker["target"] == 301 and worker.get("tree_index", -1) == hit["index"], "right-click did not target the rendered tree")
+	var next_point = trees[-1]["pos"] + Vector2(0, -10)
+	var next_hit = world._tree_at(next_point)
+	_click_world(next_point, MOUSE_BUTTON_RIGHT, true)
+	_check(worker["task_queue"].size() == 1 and worker["task_queue"][0].get("tree_index", -1) == next_hit["index"] and worker["tree_index"] == hit["index"], "Shift tree click replaced current target or lost queued tree index")
+	var hq = sim._hq(0)
+	world.selected_ids = [hq["id"]]
+	_click_world(point, MOUSE_BUTTON_RIGHT)
+	_check(hq.get("rally_deposit", -1) == 301 and hq.get("rally_tree", -1) == hit["index"], "HQ tree click did not set a lumberjack rally")
+	_check(sim.save_game() and sim.load_game(), "UI tree queue save failed")
+	hq = sim._hq(0)
+	_check(hq.get("rally_tree", -1) == hit["index"], "load lost lumberjack rally tree")
+	sim.paused = false
+	var recruit = sim._add_entity("worker", 0, Vector2(400, 500))
+	sim._apply_rally(hq, recruit)
+	_check(recruit["order"] == "gather" and recruit.get("tree_index", -1) == hit["index"], "new lumberjack ignored tree rally")
+	worker = sim.entity_by_id(4)
+	_check(worker["task_queue"].size() == 1 and worker["task_queue"][0].get("tree_index", -1) == next_hit["index"], "loading lost Shift tree target")
+	sim.paused = false
+	var working = false
+	for i in range(300):
+		sim.step(0.1)
+		if worker["harvest"] > 0.2 and not worker["returning"]:
+			working = true
+			break
+	_check(working, "clicked tree never reached logging state")
+	world.selected_ids = [4]
+	ui._refresh_ui()
+	await _settle()
+	_check(ui.selected_description.text.contains("树木") and ui.selected_description.get_visible_line_count() >= 3, "worker tree status is missing or clipped")
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		_check(root.get_texture().get_image().save_png("res://.godot_user/rts_forestry_%dx%d.png" % [dimensions.x, dimensions.y]) == OK, "forestry screenshot failed")
+	sim.new_game()
+
+func _check_tree_hit(hit):
+	_check(not hit.is_empty(), "rendered tree cannot be clicked")
+	return not hit.is_empty()

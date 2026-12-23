@@ -13,6 +13,7 @@ func _run():
 	sim = Simulation.new()
 	root.add_child(sim)
 	sim.set_process(false)
+	sim.ai_personality_locked = "balanced"
 	_test_upgrades()
 	_test_blockade()
 	_test_capture_rules()
@@ -37,7 +38,7 @@ func _fresh():
 	sim.new_game()
 	sim.ai_clock = -10000
 	sim.ai_economy_clock = -10000
-	sim.next_attack = INF
+	sim.set_next_attack(INF)
 
 
 func _advance(seconds):
@@ -172,7 +173,7 @@ func _test_real_economic_attack():
 
 func _test_ai():
 	sim.new_game()
-	sim.next_attack = INF
+	sim.set_next_attack(INF)
 	_advance(150)
 	var owned = sim.districts.filter(func(d): return d["owner"] == 1)
 	var improved = owned.filter(func(d): return d["level"] > 1)
@@ -187,6 +188,6 @@ func _test_ai():
 	sim.districts[1]["owner"] = 0
 	sim.districts[1]["level"] = 3
 	_check(sim.territory.raid_goal(sim)["id"] == 1, "AI did not prioritize higher-income enemy district")
-	sim.next_attack = sim.elapsed
+	sim.set_next_attack(sim.elapsed)
 	sim.step(0.1)
 	_check(sim.ai_plan.get("district") == 1 and not sim.ai_plan.get("units", []).is_empty(), "AI raid did not issue an economic-target command")

@@ -13,6 +13,7 @@ func _run():
 	sim = Simulation.new()
 	root.add_child(sim)
 	sim.set_process(false)
+	sim.ai_personality_locked = "balanced"
 	_test_financial_tick()
 	_test_kill_awards()
 	_test_capture_award()
@@ -112,6 +113,8 @@ func _test_capture_award():
 
 func _test_ai_victory():
 	sim.new_game()
+	for e in sim.entities.filter(func(x): return x["team"] == 1 and sim.is_combat_unit(x)):
+		e["hp"] = 0.0
 	sim.victory["financial"][1] = 100.0
 	sim.victory["military"][1] = 100.0
 	_advance(30)

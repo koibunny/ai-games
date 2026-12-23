@@ -13,6 +13,7 @@ func _run():
 	sim = Simulation.new()
 	root.add_child(sim)
 	sim.set_process(false)
+	sim.ai_personality_locked = "balanced"
 	_test_economy_and_building()
 	_test_market_income()
 	_test_navigation()
@@ -145,12 +146,18 @@ func _test_complete_match():
 			for e in sim.entities:
 				if e["team"] == 0 and e["kind"] == "soldier":
 					army.append(e["id"])
-			if army.size() >= 9 or assault_started:
+			if army.size() >= 15 or assault_started:
 				assault_started = true
-				if sim.fog.sees_entity(sim, sim.entity_by_id(2)):
-					sim.order_attack(army, 2)
-				else:
-					sim.order_move(army, sim.HOME_AREAS[1].get_center(), 0, true)
+				var defenders = []
+				var attackers = army
+				if army.size() > 5:
+					defenders = army.slice(army.size() - 5)
+					attackers = army.slice(0, army.size() - 5)
+					if tick % 50 == 0:
+						sim.order_move(defenders, Vector2(320, 470))
+				var enemy_hq = sim._hq(1)
+				if not enemy_hq.is_empty():
+					sim.order_move(attackers, enemy_hq["pos"], 0, true)
 		sim.step(0.1)
 	_check(sim.result != "", "scripted RTS match did not finish within ten minutes")
 	_check(sim.milestones["gather"] and sim.milestones["build"] and sim.milestones["train"] and sim.milestones["land"] and sim.milestones["rent"], "full match skipped an economic milestone")

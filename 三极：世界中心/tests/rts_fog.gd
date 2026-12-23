@@ -13,6 +13,7 @@ func _run():
 	sim = Simulation.new()
 	root.add_child(sim)
 	sim.set_process(false)
+	sim.ai_personality_locked = "balanced"
 	_test_initial_and_scouting()
 	_test_target_loss()
 	_test_memory_and_save()
@@ -35,7 +36,7 @@ func _fresh():
 	sim.new_game()
 	sim.ai_clock = -10000
 	sim.ai_economy_clock = -10000
-	sim.next_attack = INF
+	sim.set_next_attack(INF)
 	sim.event_clock = -10000
 
 

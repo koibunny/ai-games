@@ -16,12 +16,18 @@ func _run():
 	sim = Simulation.new()
 	root.add_child(sim)
 	sim.set_process(false)
+	sim.ai_personality_locked = "balanced"
 	sim.sfx.connect(func(name): heard.append(name))
 	audio = RtsAudio.new()
 	root.add_child(audio)
 	_test_assets()
 	_test_manager()
 	_test_sim_hooks()
+	for player in audio.players:
+		player.stop()
+		player.stream = null
+	audio.queue_free()
+	await create_timer(0.5).timeout
 	if failures.is_empty():
 		print("RTS audio passed: thirteen synthesized clips load, pool playback with rate limits and mute, and select/train/research/develop/build/cash/warning/combat/victory/defeat hooks fire for the player only.")
 		quit(0)

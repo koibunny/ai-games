@@ -1,7 +1,7 @@
 extends RefCounted
 
 const CELL = 32
-const GRID = Vector2i(50, 30)
+var GRID = Vector2i(75, 45)
 var explored = []
 var visible = []
 var buildings = [{}, {}]
@@ -10,6 +10,7 @@ var clock = 0.0
 
 
 func reset(sim):
+	GRID = Vector2i(maxi(1, ceili(sim.world_size().x / CELL)), maxi(1, ceili(sim.world_size().y / CELL)))
 	explored = []
 	visible = []
 	buildings = []
@@ -33,7 +34,7 @@ func radius(sim, e):
 
 
 func sees_point(sim, point, team = 0):
-	if team < 0 or team >= sim.team_count or not Rect2(Vector2.ZERO, Vector2(1600, 960)).has_point(point):
+	if team < 0 or team >= sim.team_count or not Rect2(Vector2.ZERO, sim.world_size()).has_point(point):
 		return false
 	for e in sim.entities:
 		if e["team"] == team:
@@ -48,6 +49,7 @@ func sees_entity(sim, e, team = 0):
 
 
 func explored_point(sim, point, team = 0):
+	if team < 0 or team >= explored.size() or not point.is_finite() or not Rect2(Vector2.ZERO, sim.world_size()).has_point(point): return false
 	var cell = Vector2i(floori(point.x / CELL), floori(point.y / CELL))
 	if cell.x < 0 or cell.y < 0 or cell.x >= GRID.x or cell.y >= GRID.y:
 		return false
@@ -55,10 +57,11 @@ func explored_point(sim, point, team = 0):
 
 
 func knows_district(sim, d, team = 0):
+	if team < 0 or team >= explored.size(): return false
 	if d["owner"] == team or sees_point(sim, d["area"].get_center(), team):
 		return true
-	for y in range(int(d["area"].position.y / CELL), int(d["area"].end.y / CELL) + 1):
-		for x in range(int(d["area"].position.x / CELL), int(d["area"].end.x / CELL) + 1):
+	for y in range(maxi(0, int(d["area"].position.y / CELL)), mini(GRID.y, int(d["area"].end.y / CELL) + 1)):
+		for x in range(maxi(0, int(d["area"].position.x / CELL)), mini(GRID.x, int(d["area"].end.x / CELL) + 1)):
 			if explored[team][y * GRID.x + x] != 0:
 				return true
 	return false
@@ -90,19 +93,23 @@ func refresh(sim):
 				buildings[team].erase(id)
 		for e in sim.entities:
 			if e["team"] != team and not sim.is_unit(e) and sees_entity(sim, e, team):
-				buildings[team][e["id"]] = {"id": e["id"], "kind": e["kind"], "pos": e["pos"], "team": e["team"]}
+				buildings[team][e["id"]] = {"id": e["id"], "kind": e["kind"], "pos": e["pos"], "team": e["team"], "tier": sim.building_tier(e)}
 	revision += 1
 
 
 func save_state():
-	return {"explored": explored.duplicate(true), "buildings": buildings.duplicate(true)}
+	return {"grid": GRID, "explored": explored.duplicate(true), "buildings": buildings.duplicate(true)}
 
 
 func restore(sim, state):
 	reset(sim)
 	if state is Dictionary and state.get("explored", []).size() == sim.team_count and state.get("buildings", []).size() == sim.team_count:
 		for team in range(sim.team_count):
-			if state["explored"][team] is PackedByteArray and state["explored"][team].size() == GRID.x * GRID.y and state["buildings"][team] is Dictionary:
-				explored[team] = state["explored"][team].duplicate()
+			if state["explored"][team] is PackedByteArray and state["buildings"][team] is Dictionary:
+				var old_grid = state.get("grid", Vector2i(50, 30) if state["explored"][team].size() == 1500 else (Vector2i(75, 45) if state["explored"][team].size() == 3375 else GRID))
+				if old_grid is Vector2i and old_grid.x > 0 and old_grid.y > 0 and old_grid.x <= 4096 and old_grid.y <= 4096 and state["explored"][team].size() == old_grid.x * old_grid.y:
+					for y in range(mini(old_grid.y, GRID.y)):
+						for x in range(mini(old_grid.x, GRID.x)):
+							explored[team][y * GRID.x + x] = state["explored"][team][y * old_grid.x + x]
 				buildings[team] = state["buildings"][team].duplicate(true)
 	refresh(sim)

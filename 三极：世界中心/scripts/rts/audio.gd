@@ -60,3 +60,12 @@ func toggle_mute():
 		for player in players:
 			player.stop()
 	return muted
+
+
+func _exit_tree():
+	for player in players:
+		if is_instance_valid(player):
+			player.stop()
+			player.stream = null
+	players.clear()
+	streams.clear()

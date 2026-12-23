@@ -40,7 +40,7 @@ func repair_reason(sim, building_id, team = 0):
 	return ""
 
 
-func order_repair(sim, ids, building_id, team = 0):
+func order_repair(sim, ids, building_id, team = 0, append = false):
 	if sim.paused or sim.result != "" or repair_reason(sim, building_id, team) != "":
 		return false
 	var building = sim.entity_by_id(building_id)
@@ -48,6 +48,10 @@ func order_repair(sim, ids, building_id, team = 0):
 	for id in ids:
 		var worker = sim.entity_by_id(id)
 		if worker.is_empty() or worker["team"] != team or worker["kind"] != "worker":
+			continue
+		var prepared = sim.tasks.prepare(sim, worker, {"kind": "repair", "target": building_id}, append)
+		if prepared != 1:
+			assigned = assigned or prepared == 2
 			continue
 		if worker["order"] == "repair" and worker["target"] == building_id:
 			assigned = true
@@ -64,13 +68,21 @@ func order_repair(sim, ids, building_id, team = 0):
 func step_repair(sim, worker, delta):
 	var building = sim.entity_by_id(worker["target"])
 	if repair_reason(sim, worker["target"], worker["team"]) != "":
-		sim.order_stop([worker["id"]], worker["team"])
+		sim.tasks.finish(sim, worker)
 		worker["repair_starved"] = false
 		return
 	if not sim._near_building(worker["pos"], building):
 		sim._walk(worker, delta)
 		return
-	worker["path"] = PackedVector2Array()
+	sim._settle_at_interaction(worker, building["pos"], float(sim.config["buildings"][building["kind"]]["radius"]) + 28)
+	if worker.get("settling", false):
+		if worker["path"].is_empty():
+			worker["settling"] = false
+		else:
+			sim._walk(worker, delta)
+			return
+	else:
+		worker["path"] = PackedVector2Array()
 	var definition = sim.config["repair"]
 	worker["repair_starved"] = not sim.can_afford(worker["team"], definition["cost"])
 	if worker["repair_starved"]:
@@ -80,9 +92,9 @@ func step_repair(sim, worker, delta):
 		return
 	worker["repair_clock"] -= float(definition["interval"])
 	sim._pay(worker["team"], definition["cost"])
-	building["hp"] = minf(sim.config["buildings"][building["kind"]]["hp"], building["hp"] + float(definition["amount"]) * (1.0 + sim.tech_effect(worker["team"], "build_speed")))
+	building["hp"] = minf(sim.config["buildings"][building["kind"]]["hp"], building["hp"] + float(definition["amount"]) * (1.0 + sim.tech_effect(worker["team"], "build_speed")) * float(sim._challenge_mod("repair_mult", 1.0)))
 	if repair_reason(sim, building["id"], worker["team"]) != "":
-		sim.order_stop([worker["id"]], worker["team"])
+		sim.tasks.finish(sim, worker)
 
 
 func ai_step(sim, team = 1):
@@ -101,11 +113,18 @@ func ai_step(sim, team = 1):
 		return
 	if sim.entities.any(func(e): return e["hp"] > 0 and e["team"] == team and e["kind"] == "tower"):
 		return
-	if sim.resources[team]["money"] < sim.config["buildings"]["tower"]["cost"]["money"] + sim.config["territory"]["ai_reserve"]:
+	if sim.resources[team]["money"] < sim.config["buildings"]["tower"]["cost"]["money"] + sim.mode_value("ai_reserve", sim.config["territory"]["ai_reserve"]):
 		return
-	var spots = sim.ai_tower_spots.get(team, [Vector2(1216, 448), Vector2(1216, 512), Vector2(1184, 384)])
+	var spots = sim.ai_tower_spots.get(team, [Vector2(1216, 448), Vector2(1216, 512), Vector2(1184, 384)]).duplicate()
+	var home = sim._hq(team)
+	if not home.is_empty():
+		for y in range(-192, 193, 32):
+			for x in range(-192, 193, 32):
+				var offset = Vector2(x, y)
+				if offset.length() >= 112 and offset.length() <= 220:
+					spots.append(home["pos"] + offset)
 	for worker in workers:
-		if worker["order"] in ["build", "repair"]:
+		if worker["order"] in ["build", "repair", "clear"] or worker.get("ai_farmer", false) or worker.get("ai_lumber", false):
 			continue
 		for position in spots:
 			if sim.construction_reason("tower", position, [worker["id"]], team) == "":

@@ -13,6 +13,7 @@ func _run():
 	sim = Simulation.new()
 	root.add_child(sim)
 	sim.set_process(false)
+	sim.ai_personality_locked = "balanced"
 	_test_modes()
 	_test_complete_practice()
 	_test_save_compatibility()
@@ -56,7 +57,7 @@ func _test_modes():
 	_advance(2)
 	_check(is_equal_approx(sim.next_attack, 315), "relaxed repeat attack interval wrong")
 	sim.new_game(14, "relaxed")
-	sim.next_attack = INF
+	sim.set_next_attack(INF)
 	_advance(480)
 	var count = sim.commander.army(sim).size()
 	for e in sim.entities:
@@ -124,7 +125,7 @@ func _test_complete_practice():
 
 func _test_save_compatibility():
 	sim.new_game(14, "relaxed")
-	sim.next_attack = 277
+	sim.set_next_attack(277)
 	_check(sim.save_game(), "relaxed save failed")
 	sim.new_game(14, "practice")
 	_check(sim.load_game() and sim.match_mode == "relaxed" and sim.next_attack == 277, "loading changed mode or stored schedule")

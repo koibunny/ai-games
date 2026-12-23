@@ -7,7 +7,7 @@ const CELL_SIZE = 16.0
 
 
 func can_stand(sim, point):
-	if not Rect2(8, 8, 1584, 944).has_point(point):
+	if not Rect2(Vector2(8, 8), sim.world_size() - Vector2(16, 16)).has_point(point):
 		return false
 	for offset in [Vector2.ZERO, Vector2(RADIUS, 0), Vector2(-RADIUS, 0), Vector2(0, RADIUS), Vector2(0, -RADIUS)]:
 		var p = point + offset
@@ -33,6 +33,8 @@ func can_move(sim, unit, destination):
 	for i in range(1, samples + 1):
 		if not can_stand(sim, start.lerp(destination, float(i) / samples)):
 			return false
+	if float(unit.get("ghost_until", 0.0)) > sim.elapsed:
+		return true
 	for other in sim.entities:
 		if other["id"] == unit["id"] or other["hp"] <= 0 or not sim.is_unit(other):
 			continue
@@ -109,3 +111,25 @@ func spawn_point(sim, building):
 					if point.distance_to(origin) <= 96 and has_space(sim, point, [], SLOT_SPACING):
 						return point
 	return Vector2.INF
+
+
+func restore_standing_positions(sim):
+	# Some older multi-country starts place a worker in the HQ's rasterized edge.
+	# Normalize only invalid terrain occupancy at new/load, keeping valid positions.
+	for unit in sim.entities:
+		if not sim.is_unit(unit) or unit["hp"] <= 0 or can_stand(sim, unit["pos"]):
+			continue
+		var origin = unit["pos"]
+		var best = Vector2.INF
+		var distance = INF
+		for y in range(-4, 5):
+			for x in range(-4, 5):
+				var point = (origin / CELL_SIZE).floor() * CELL_SIZE + Vector2(8 + x * CELL_SIZE, 8 + y * CELL_SIZE)
+				var candidate_distance = origin.distance_squared_to(point)
+				if candidate_distance < distance and candidate_distance <= 64.0 * 64.0 and has_space(sim, point, [unit["id"]]):
+					best = point
+					distance = candidate_distance
+		if best != Vector2.INF:
+			unit["pos"] = best
+			if unit.has("nav_goal") and unit["order"] != "idle":
+				sim._set_path(unit, unit["nav_goal"])

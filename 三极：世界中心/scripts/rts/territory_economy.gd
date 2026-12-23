@@ -44,7 +44,7 @@ func report(sim, d):
 		for t in range(sim.team_count):
 			if t != int(d["owner"]) and hostile["soldiers"][t] > 0:
 				blocked = true
-	return {"base": base, "market": market, "event": total - base - market - nation - tech, "nation": nation, "tech": tech, "potential": total, "money": total if d["owner"] >= 0 and not blocked else 0, "food": int(d["food"]) if d["owner"] >= 0 and not blocked else 0, "blocked": blocked}
+	return {"base": base, "market": market, "event": total - base - market - nation - tech, "nation": nation, "tech": tech, "potential": total, "money": total if d["owner"] >= 0 and not blocked else 0, "food": (int(d["food"]) / 2 if sim.event_timers.get("food_penalty", 0.0) > 0 else int(d["food"])) if d["owner"] >= 0 and not blocked else 0, "blocked": blocked}
 
 
 func upgrade_cost(sim, d):
@@ -65,7 +65,7 @@ func upgrade_reason(sim, district_id, team = 0):
 	if report(sim, d)["blocked"]:
 		return "地产遭到封锁，先清除敌方作战部队。"
 	if sim.resources[team]["money"] < upgrade_cost(sim, d):
-		return "资金不足，升级需要 %d。" % upgrade_cost(sim, d)
+		return sim.resource_reason(team, {"money": upgrade_cost(sim, d)})
 	return ""
 
 
@@ -132,6 +132,8 @@ func step(sim, delta):
 			d["war_state"] = "peace"
 			if attacker == 0:
 				sim.milestones["land"] = true
+				sim.stats["captured"] = int(sim.stats.get("captured", 0)) + 1
+				sim.float_text(d["area"].get_center(), "占领！", "a8e8c0")
 			if sim.fog.knows_district(sim, d):
 				sim._log("领地易主：%s夺取%s，保留 %d 级地产，收益归新领主。" % [sim.team_name(attacker), d["name"], d["level"]])
 
@@ -156,7 +158,7 @@ func ai_step(sim, team = 1):
 		if e["hp"] > 0 and e["team"] == team and sim.is_combat_unit(e) and not busy.has(e["id"]):
 			scout = e
 			break
-	var reserve = int(sim.config["territory"]["ai_reserve"])
+	var reserve = int(sim.mode_value("ai_reserve", sim.config["territory"]["ai_reserve"]))
 	var hq = sim._hq(team)
 	var home_west = not hq.is_empty() and hq["pos"].x < 864
 	for d in sim.districts:
@@ -178,7 +180,7 @@ func ai_step(sim, team = 1):
 				market_exists = true
 		if not market_exists and sim.resources[team]["money"] >= sim.config["buildings"]["market"]["cost"]["money"] + reserve:
 			for e in sim.entities:
-				if e["hp"] <= 0 or e["team"] != team or e["kind"] != "worker" or e["order"] in ["build", "repair"]:
+				if e["hp"] <= 0 or e["team"] != team or e["kind"] != "worker" or e["order"] in ["build", "repair", "clear"] or e.get("ai_farmer", false) or e.get("ai_lumber", false):
 					continue
 				for offset in [Vector2(0, 30), Vector2(-32, 16), Vector2(32, 16)]:
 					var position = (d["area"].get_center() + offset).snapped(Vector2(16, 16))

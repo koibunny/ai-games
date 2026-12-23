@@ -13,6 +13,7 @@ func _run():
 	sim = Simulation.new()
 	root.add_child(sim)
 	sim.set_process(false)
+	sim.ai_personality_locked = "balanced"
 	_test_priorities()
 	_test_reinforcement()
 	_test_scout_isolation()
@@ -36,7 +37,7 @@ func _fresh():
 	sim.new_game()
 	sim.ai_clock = -10000
 	sim.ai_economy_clock = -10000
-	sim.next_attack = INF
+	sim.set_next_attack(INF)
 	sim.event_clock = -10000
 
 
@@ -59,7 +60,7 @@ func _test_priorities():
 	var logs = sim.history.size()
 	sim.commander.refresh(sim)
 	_check(sim.entity_by_id(9)["path"] == paths and sim.history.size() == logs, "stable defense reset paths or spammed logs")
-	sim.next_attack = sim.elapsed
+	sim.set_next_attack(sim.elapsed)
 	sim.step(0.1)
 	_check(sim.ai_plan.get("mode") == "defend", "timed raid overrode rescue")
 	sim.territory.ai_step(sim)

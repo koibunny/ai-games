@@ -137,7 +137,7 @@ func ai_research(sim, team = 1):
 		if sim.techs[team].has(id):
 			continue
 		var cost = sim.config["techs"][id]["cost"]
-		if sim.resources[team]["money"] >= int(cost.get("money", 0)) + int(sim.config["territory"]["ai_reserve"]):
+		if sim.resources[team]["money"] >= int(cost.get("money", 0)) + int(sim.mode_value("ai_reserve", sim.config["territory"]["ai_reserve"])):
 			sim.research(id, team)
 		return
 

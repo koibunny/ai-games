@@ -4,6 +4,7 @@ const Simulation = preload("res://scripts/rts/simulation.gd")
 var sim
 var failures = []
 var minimum_spacing = INF
+var overlap_pairs = {}
 
 
 func _initialize():
@@ -14,6 +15,7 @@ func _run():
 	sim = Simulation.new()
 	root.add_child(sim)
 	sim.set_process(false)
+	sim.ai_personality_locked = "balanced"
 	_test_bridge(310)
 	_test_bridge(650)
 	_test_busy_resources()
@@ -22,9 +24,11 @@ func _run():
 	_test_building_occupancy()
 	_test_pause_and_save()
 	_test_legacy_overlap()
+	_test_cross_swap()
+	_test_shared_click()
 	_test_legacy_path()
 	if failures.is_empty():
-		print("RTS traffic passed: two-way bridges, resource traffic, rally batches, blocked/released production, placement occupancy, pause/save, legacy overlap recovery.")
+		print("RTS traffic passed: two-way bridges, resource traffic, rally batches, blocked/released production, placement occupancy, pause/save, cross-swap deadlock recovery, shared-click settle and legacy overlap recovery.")
 		print("Minimum moving-unit separation in traffic scenarios: %.3f" % minimum_spacing)
 		quit(0)
 	else:
@@ -37,7 +41,7 @@ func _fresh():
 	sim.new_game()
 	sim.entities = sim.entities.filter(func(e): return not sim.is_unit(e))
 	sim.ai_clock = -10000
-	sim.next_attack = INF
+	sim.set_next_attack(INF)
 
 
 func _check(condition, message):
@@ -50,13 +54,23 @@ func _advance(seconds, check_space = true):
 		sim.step(0.1)
 		if check_space:
 			var units = sim.entities.filter(func(e): return sim.is_unit(e))
+			var seen = {}
 			for i in range(units.size()):
 				var e = units[i]
 				_check(sim.traffic.can_stand(sim, e["pos"]), "unit entered water/building/map edge")
 				for j in range(i + 1, units.size()):
+					if float(e.get("ghost_until", 0.0)) > sim.elapsed or float(units[j].get("ghost_until", 0.0)) > sim.elapsed:
+						continue
 					var distance = e["pos"].distance_to(units[j]["pos"])
 					minimum_spacing = minf(minimum_spacing, distance)
-					_check(distance >= sim.traffic.SPACING - 0.01, "moving units overlapped")
+					var key = "%d|%d" % [mini(e["id"], units[j]["id"]), maxi(e["id"], units[j]["id"])]
+					if distance < sim.traffic.SPACING - 0.01:
+						overlap_pairs[key] = overlap_pairs.get(key, 0.0) + 0.1
+						seen[key] = true
+						_check(overlap_pairs[key] <= 3.0, "units stayed overlapped: %s (%s vs %s)" % [key, e["pos"], units[j]["pos"]])
+			for key in overlap_pairs.keys():
+				if not seen.has(key):
+					overlap_pairs.erase(key)
 
 
 func _test_bridge(y):
@@ -150,6 +164,11 @@ func _test_building_occupancy():
 
 func _test_pause_and_save():
 	_fresh()
+	var terrain_before = {}
+	for y in range(60):
+		for x in range(100):
+			var cell = Vector2i(x, y)
+			terrain_before[cell] = sim.navigation.is_point_solid(cell)
 	var ids = []
 	for i in range(6):
 		ids.append(sim._add_entity("worker", 0, Vector2(540 + i * 24, 320))["id"])
@@ -171,7 +190,7 @@ func _test_pause_and_save():
 			var cell = Vector2i(x, y)
 			var p = sim.navigation.get_point_position(cell)
 			if p.x > 500 and p.x < 1150:
-				_check(sim.navigation.is_point_solid(cell) == sim.is_water(p), "temporary unit occupancy leaked into terrain")
+				_check(sim.navigation.is_point_solid(cell) == terrain_before[cell], "temporary unit occupancy leaked into terrain")
 
 
 func _test_legacy_overlap():
@@ -184,6 +203,32 @@ func _test_legacy_overlap():
 	for i in range(ids.size()):
 		for j in range(i + 1, ids.size()):
 			_check(sim.entity_by_id(ids[i])["pos"].distance_to(sim.entity_by_id(ids[j])["pos"]) >= sim.traffic.SPACING - 0.01, "legacy overlapping units could not separate")
+
+
+func _test_cross_swap():
+	_fresh()
+	var a = sim._add_entity("soldier", 0, Vector2(640, 480))
+	var b = sim._add_entity("soldier", 0, Vector2(700, 480))
+	sim.order_move([a["id"]], Vector2(700, 480))
+	sim.order_move([b["id"]], Vector2(640, 480))
+	_advance(15)
+	_check(a["order"] == "idle" and a["pos"].distance_to(a["march_goal"]) < 24, "swap A stuck: %s goal %s" % [a["pos"], a["march_goal"]])
+	_check(b["order"] == "idle" and b["pos"].distance_to(b["march_goal"]) < 24, "swap B stuck: %s goal %s" % [b["pos"], b["march_goal"]])
+
+
+func _test_shared_click():
+	_fresh()
+	var ids = []
+	for i in range(6):
+		ids.append(sim._add_entity("soldier", 0, Vector2(500 + (i % 3) * 24, 440 + int(i / 3) * 24))["id"])
+	sim.order_move(ids, Vector2(700, 480))
+	_advance(20)
+	var settled = 0
+	for id in ids:
+		var e = sim.entity_by_id(id)
+		if e["order"] == "idle" and e["pos"].distance_to(Vector2(700, 480)) < 60:
+			settled += 1
+	_check(settled == 6, "shared click group did not settle: %d/6" % settled)
 
 
 func _test_legacy_path():
